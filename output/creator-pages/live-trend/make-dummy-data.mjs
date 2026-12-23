@@ -34,6 +34,7 @@ for (let i = 1; i <= 40; i++) {
     Math.round(my.reduce((s, x) => s + x.h, 0) * 10) / 10, my.reduce((s, x) => s + x.v, 0), my.reduce((s, x) => s + x.o, 0),
     cur ? Math.round((my[0].g / cur) * 100) : 0, new Set(my.map((x) => x.day)).size,
     i % 9 === 0 ? '' : ['美容', '食品', 'ファッション', '日用品', '家電'][i % 5], // 17番目: メイン商品のジャンル（不明は空）
+    ...(() => { if (!cur || i % 11 === 0) return ['', '']; const p1 = int(20, 70); return [p1, Math.min(100, p1 + int(5, 30))]; })(), // 18・19番目: 最上位商品／上位3商品の割合（%、不明は空）
   ].join('|'));
   for (const x of my.slice(0, 5)) lives.push({ g: x.g, row: `${a}|12-${p2(x.day)} ${x.s}|${x.h}|${x.g}|${x.o}|${x.v}|${x.t}`, day: x.day, all: my });
 }
