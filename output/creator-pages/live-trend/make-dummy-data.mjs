@@ -1,0 +1,53 @@
+// 画面確認用のダミー data.json を作る（実際の売上やクリエイター名は入れない）。
+// 使い方: node make-dummy-data.mjs   → 同じフォルダに data.json を書く（data.json は .gitignore 済み）
+import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+let seed = 7;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+const int = (a, b) => Math.floor(a + rnd() * (b - a + 1));
+const avail = '2026-12-20', el = 20;
+const p2 = (n) => String(n).padStart(2, '0');
+const creators = [], lives = [];
+for (let i = 1; i <= 40; i++) {
+  const a = `dummy_creator_${p2(i)}`;
+  const base = Math.round(3000 / i ** 0.8) + int(0, 30); // 当月売上（千円）
+  const stop = i % 13 === 0; // 今月まだ配信なし
+  const n = stop ? 0 : int(2, 14);
+  const my = [];
+  let left = stop ? 0 : base;
+  for (let j = 0; j < n; j++) {
+    const g = j === n - 1 ? left : Math.round(left * (i % 7 === 0 && j === 0 ? 0.6 : rnd() * 0.5));
+    left -= g;
+    const h = int(10, 40) / 10, v = int(2, 60), o = Math.max(1, Math.round(g / int(2, 5)));
+    my.push({ day: int(1, el), s: `${p2(int(10, 23))}:${rnd() < 0.5 ? '00' : '30'}`, h, g, o, v, t: `ダミー配信タイトル ${i}-${j + 1}` });
+  }
+  my.sort((x, y) => y.g - x.g);
+  const cur = my.reduce((s, x) => s + x.g, 0);
+  const inW = (lo, hi) => my.filter((x) => x.day >= lo && x.day <= hi);
+  const w1 = inW(14, 20), w0 = inW(7, 13);
+  const same = Math.round(base * (0.4 + rnd() * 1.6)), prev = Math.round(same * (1.3 + rnd() * 0.4));
+  creators.push([
+    a, cur, same, prev, w1.reduce((s, x) => s + x.g, 0), w0.reduce((s, x) => s + x.g, 0),
+    n, int(3, 20), w1.length, w0.length, my.filter((x) => x.g >= 100).length,
+    Math.round(my.reduce((s, x) => s + x.h, 0) * 10) / 10, my.reduce((s, x) => s + x.v, 0), my.reduce((s, x) => s + x.o, 0),
+    cur ? Math.round((my[0].g / cur) * 100) : 0, new Set(my.map((x) => x.day)).size,
+  ].join('|'));
+  for (const x of my.slice(0, 5)) lives.push({ g: x.g, row: `${a}|12-${p2(x.day)} ${x.s}|${x.h}|${x.g}|${x.o}|${x.v}|${x.t}`, day: x.day, all: my });
+}
+const dayTot = Array.from({ length: el }, () => 0);
+for (const l of lives) dayTot[l.day - 1] += l.g;
+const C = creators.map((s) => s.split('|').map(Number));
+const sumAt = (k) => C.reduce((s, r) => s + r[k], 0);
+const data = {
+  avail, updated: '2026-12-22',
+  tot: { cur: sumAt(1) * 1000, same: sumAt(2) * 1000, prev: sumAt(3) * 1000 },
+  days: dayTot.map((g, i) => `12-${p2(i + 1)} ${g}`).join(','),
+  sameLives: Math.round(sumAt(7) * 0.65), roster: 120, excluded: ['dummy_excluded_01', 'dummy_excluded_02'],
+  creators,
+  lives: lives.map((l) => l.row),
+  top: [...lives].sort((x, y) => y.g - x.g).slice(0, 15).map((l) => l.row),
+};
+writeFileSync(join(dirname(fileURLToPath(import.meta.url)), 'data.json'), `${JSON.stringify(data)}\n`);
+console.log('ok creators', creators.length, 'lives', lives.length);
