@@ -92,7 +92,7 @@ $('note').innerHTML=`<h2>数字の見方</h2><p>出典：TikTok Shop パート�
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const dec=async(P,pw)=>{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
 const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(P.s),iterations:P.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.i)},key,b64(P.d))))};
+const u=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.i)},key,b64(P.d));return P.z?new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).json():JSON.parse(new TextDecoder().decode(u))};
 const store={get:()=>{try{return localStorage.getItem('lt_pw')}catch{return null}},set:v=>{try{v==null?localStorage.removeItem('lt_pw'):localStorage.setItem('lt_pw',v)}catch{}}};
 const gate=async P=>{const open=async(pw,silent)=>{let d;try{d=await dec(P,pw)}catch{if(silent)store.set(null);else $('gerr').textContent='パスワードが違います';return false}
 store.set(pw);$('gate').hidden=true;$('main').hidden=false;draw(d);return true};
