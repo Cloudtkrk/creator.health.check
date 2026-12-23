@@ -47,8 +47,11 @@ for (let i = 1; i <= 40; i++) {
     p1, p3, // 18・19番目: 最上位商品／上位3商品の割合（%、不明は空）
     my.filter((x) => x.g >= 200).length, // 20番目: 20万円以上の配信回数
     i % 10 === 0 ? '' : int(8, 60) + int(0, 9) / 10, // 21番目: 前月の配信時間（時間、不明は空）
-    i % 10 === 0 ? '' : int(0, 14), // 22番目: 前月同期の配信回数（不明は空）
-    i % 10 === 0 ? '' : int(0, 40) + int(0, 9) / 10, // 23番目: 前月同期の配信時間（時間、不明は空）
+    i % 9 === 0 ? '' : int(300, 9000), // 22番目: 視聴者数中央値（人、不明は空）
+    i % 9 === 0 ? '' : (int(150, 900) / 100).toFixed(2), // 23番目: CTR（%、小数2桁）
+    i % 9 === 0 ? '' : (int(100, 1500) / 100).toFixed(2), // 24番目: CVR（%、小数2桁）
+    i % 10 === 0 ? '' : int(0, 14), // 25番目: 前月同期の配信回数（不明は空）
+    i % 10 === 0 ? '' : int(0, 40) + int(0, 9) / 10, // 26番目: 前月同期の配信時間（時間、不明は空）
   ].join('|'));
   for (const x of my.slice(0, 5)) lives.push({ g: x.g, row: `${a}|12-${p2(x.day)} ${x.s}|${x.h}|${x.g}|${x.o}|${x.v}|${x.t}`, day: x.day, all: my });
 }
@@ -63,6 +66,8 @@ const data = {
   sameLives: Math.round(sumAt(7) * 0.65), roster: 120, excluded: ['dummy_excluded_01', 'dummy_excluded_02'],
   creators,
   lives: lives.map((l) => l.row),
+  // ハンドル|開始|視聴者数|CTR|CVR。配信の一部は無し・空にして、欠けた場合の表示も確認する
+  liveStats: lives.filter((_, j) => j % 7 !== 3).map((l, j) => { const [a, st] = l.row.split('|'); return `${a}|${st}|${int(200, 12000)}|${j % 11 === 5 ? '' : (int(150, 900) / 100).toFixed(2)}|${(int(100, 1500) / 100).toFixed(2)}`; }),
   products, // ハンドル|売上（千円）|注文（件）|商品名。クリエイターごとに売上の多い順で最大5行
   top: [...lives].sort((x, y) => y.g - x.g).slice(0, 15).map((l) => l.row),
 };
