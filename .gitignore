@@ -1,0 +1,10 @@
+node_modules/
+*.log
+.internal-password
+.public-password
+**/google-service-account.json
+discord-role-bot/trend-state.json
+discord-role-bot/trend-cache.json
+output/creator-analysis/
+output/creator-pages/internal-trend/
+output/creator-pages/product-trend/

@@ -1,0 +1,8 @@
+{
+  "type": "module",
+  "scripts": {
+    "trend-update": "node trend-update.js",
+    "test": "node --test trend-calc.test.js"
+  },
+  "dependencies": { "googleapis": "^178.0.0" }
+}
