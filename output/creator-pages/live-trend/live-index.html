@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CAP ライブ売上トレンド</title>
+<title>CAP ライブ売上トレンド</title><meta name="robots" content="noindex,nofollow">
 <meta name="claude:search" content="CAP所属クリエイターのTikTok Shopライブ売上を見る社内用ダッシュボード。当月と前月、直近7日と前の7日の比較、伸びた人・落ちた人、売れた配信、クリエイター別の一覧を増加を緑、減少を赤で示し、主要な指標を横に並べた表で表示する。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#161413);--ink:light-dark(#1b1a19,#f3efec);--sub:light-dark(#66605b,#b3aba4);--line:light-dark(#dedad6,#3a3532);--soft:light-dark(#f5f3f1,#221f1d);--up:light-dark(#0a7a4b,#4cc38a);--dn:light-dark(#c0362c,#ff7b6e);--upbg:color-mix(in srgb,var(--up) 9%,var(--bg));--dnbg:color-mix(in srgb,var(--dn) 8%,var(--bg))}
@@ -12,7 +12,10 @@ p{margin:0}.sub{color:var(--sub);font-size:14px}section{margin-top:44px}.scroll{
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--sub);font-weight:500}th:first-child,td:first-child,.l{text-align:left}
 .up{color:var(--up);font-weight:700}.dn{color:var(--dn);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><main>
+#gate{max-width:380px;margin:18vh auto;padding:24px;text-align:center}#gate h1{font-size:20px}#gate form{display:flex;gap:8px;margin-top:16px}#gate input,#gate button{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 14px;background:var(--bg);color:var(--ink)}#gate input{flex:1}#gate button{background:var(--ink);color:var(--bg);border-color:var(--ink);cursor:pointer}#gerr{color:var(--dn);min-height:1.6em;font-size:14px;margin-top:8px}
+</style></head><body>
+<div id="gate" hidden><h1>CAP ライブ売上トレンド</h1><p class="sub">パスワードを入力してください（一度入力すれば、この端末では次回から入力不要です）</p><form id="gf"><input id="gpw" type="password" autocomplete="off" aria-label="パスワード"><button>開く</button></form><p id="gerr" role="alert"></p></div>
+<main id="main">
 <style>.tag{display:inline-block;background:var(--ink);color:var(--bg);font-size:13px;padding:2px 10px;border-radius:4px;margin-bottom:10px}
 .days{display:flex;align-items:flex-end;gap:clamp(2px,.6vw,7px);height:230px;margin-top:24px;border-bottom:2px solid var(--ink)}
 .days div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px}.days i{display:block;width:100%;background:var(--up)}.days b{white-space:nowrap}
@@ -84,5 +87,16 @@ const go=()=>{const q=$('q').value.trim().toLowerCase().replace(/^@/,''),g=$('gn
 $('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){f=b.dataset.f;go()}});$('q').addEventListener('input',go);if($('gn'))$('gn').addEventListener('change',go);
 $('note').innerHTML=`<h2>数字の見方</h2><p>出典：TikTok Shop パートナーセンター（MCN）。売上はライブ経由のみで、動画は含みません。</p><p>期間ごとの売上はクリエイター別の集計値です。配信別の数字は1日の区切りが朝9時のため、合計が1%ほどずれます。</p><p>配信別データの反映が遅いため、両方がそろう${md(av)}までを載せています。前月同期の配信回数は開始時刻から数えた値です。</p><p>紐付け済み${d.roster}人が対象です。紐付けが確認できなかった${d.excluded.length}人（${esc(d.excluded.join('、'))}）は除いています。</p>`;
 };
-fetch('data.json').then(r=>r.json()).then(draw).catch(()=>{$('ttl').textContent='データを読み込めませんでした。ページを開き直してください'});
+// data.json が暗号化されていれば（build-site.mjs で作った公開用）、パスワードで復号してから表示する
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const dec=async(P,pw)=>{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(P.s),iterations:P.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.i)},key,b64(P.d))))};
+const store={get:()=>{try{return localStorage.getItem('lt_pw')}catch{return null}},set:v=>{try{v==null?localStorage.removeItem('lt_pw'):localStorage.setItem('lt_pw',v)}catch{}}};
+const gate=async P=>{const open=async(pw,silent)=>{let d;try{d=await dec(P,pw)}catch{if(silent)store.set(null);else $('gerr').textContent='パスワードが違います';return false}
+store.set(pw);$('gate').hidden=true;$('main').hidden=false;draw(d);return true};
+const saved=store.get();if(saved&&await open(saved,true))return;
+$('main').hidden=true;$('gate').hidden=false;$('gpw').focus();
+$('gf').addEventListener('submit',e=>{e.preventDefault();$('gerr').textContent='';open($('gpw').value.trim(),false)})};
+fetch('data.json').then(r=>r.json()).then(j=>j&&j.d&&j.s&&j.i&&j.n?gate(j):draw(j)).catch(()=>{$('ttl').textContent='データを読み込めませんでした。ページを開き直してください'});
 }</script></body></html>
