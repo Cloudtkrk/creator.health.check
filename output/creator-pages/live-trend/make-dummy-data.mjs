@@ -9,7 +9,7 @@ const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 214748364
 const int = (a, b) => Math.floor(a + rnd() * (b - a + 1));
 const avail = '2026-12-20', el = 20;
 const p2 = (n) => String(n).padStart(2, '0');
-const creators = [], lives = [];
+const creators = [], lives = [], products = [];
 for (let i = 1; i <= 40; i++) {
   const a = `dummy_creator_${p2(i)}`;
   const base = Math.round(3000 / i ** 0.8) + int(0, 30); // 当月売上（千円）
@@ -28,13 +28,23 @@ for (let i = 1; i <= 40; i++) {
   const inW = (lo, hi) => my.filter((x) => x.day >= lo && x.day <= hi);
   const w1 = inW(14, 20), w0 = inW(7, 13);
   const same = Math.round(base * (0.4 + rnd() * 1.6)), prev = Math.round(same * (1.3 + rnd() * 0.4));
+  // 商品: 最上位商品／上位3商品の割合（%）と、当月の売れている商品上位5つ
+  let p1 = '', p3 = '';
+  if (cur && i % 11 !== 0) {
+    p1 = int(20, 70); p3 = Math.min(100, p1 + int(5, 30));
+    const mid = (p3 - p1) / 2, rest = Math.min((100 - p3) / 3, mid * 0.7);
+    [p1, mid * 1.2, mid * 0.8, rest, rest * 0.7].forEach((pc, j) => {
+      const g = Math.round((cur * pc) / 100);
+      if (g > 0) products.push(`${a}|${g}|${Math.max(1, Math.round(g / int(2, 5)))}|ダミー商品 ${i}-${j + 1}`);
+    });
+  }
   creators.push([
     a, cur, same, prev, w1.reduce((s, x) => s + x.g, 0), w0.reduce((s, x) => s + x.g, 0),
     n, int(3, 20), w1.length, w0.length, my.filter((x) => x.g >= 100).length,
     Math.round(my.reduce((s, x) => s + x.h, 0) * 10) / 10, my.reduce((s, x) => s + x.v, 0), my.reduce((s, x) => s + x.o, 0),
     cur ? Math.round((my[0].g / cur) * 100) : 0, new Set(my.map((x) => x.day)).size,
     i % 9 === 0 ? '' : ['美容', '食品', 'ファッション', '日用品', '家電'][i % 5], // 17番目: メイン商品のジャンル（不明は空）
-    ...(() => { if (!cur || i % 11 === 0) return ['', '']; const p1 = int(20, 70); return [p1, Math.min(100, p1 + int(5, 30))]; })(), // 18・19番目: 最上位商品／上位3商品の割合（%、不明は空）
+    p1, p3, // 18・19番目: 最上位商品／上位3商品の割合（%、不明は空）
   ].join('|'));
   for (const x of my.slice(0, 5)) lives.push({ g: x.g, row: `${a}|12-${p2(x.day)} ${x.s}|${x.h}|${x.g}|${x.o}|${x.v}|${x.t}`, day: x.day, all: my });
 }
@@ -49,6 +59,7 @@ const data = {
   sameLives: Math.round(sumAt(7) * 0.65), roster: 120, excluded: ['dummy_excluded_01', 'dummy_excluded_02'],
   creators,
   lives: lives.map((l) => l.row),
+  products, // ハンドル|売上（千円）|注文（件）|商品名。クリエイターごとに売上の多い順で最大5行
   top: [...lives].sort((x, y) => y.g - x.g).slice(0, 15).map((l) => l.row),
 };
 writeFileSync(join(dirname(fileURLToPath(import.meta.url)), 'data.json'), `${JSON.stringify(data)}\n`);
