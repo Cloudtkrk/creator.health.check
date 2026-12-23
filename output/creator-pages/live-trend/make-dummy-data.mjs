@@ -33,12 +33,13 @@ for (let i = 1; i <= 40; i++) {
     n, int(3, 20), w1.length, w0.length, my.filter((x) => x.g >= 100).length,
     Math.round(my.reduce((s, x) => s + x.h, 0) * 10) / 10, my.reduce((s, x) => s + x.v, 0), my.reduce((s, x) => s + x.o, 0),
     cur ? Math.round((my[0].g / cur) * 100) : 0, new Set(my.map((x) => x.day)).size,
+    i % 9 === 0 ? '' : ['美容', '食品', 'ファッション', '日用品', '家電'][i % 5], // 17番目: メイン商品のジャンル（不明は空）
   ].join('|'));
   for (const x of my.slice(0, 5)) lives.push({ g: x.g, row: `${a}|12-${p2(x.day)} ${x.s}|${x.h}|${x.g}|${x.o}|${x.v}|${x.t}`, day: x.day, all: my });
 }
 const dayTot = Array.from({ length: el }, () => 0);
 for (const l of lives) dayTot[l.day - 1] += l.g;
-const C = creators.map((s) => s.split('|').map(Number));
+const C = creators.map((s) => s.split('|').slice(0, 16).map(Number));
 const sumAt = (k) => C.reduce((s, r) => s + r[k], 0);
 const data = {
   avail, updated: '2026-12-22',
