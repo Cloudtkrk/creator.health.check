@@ -14,3 +14,5 @@ output/creator-pages/live-trend/site/
 .live-password
 output/creator-pages/live-trend/video.json
 output/creator-pages/live-trend/cohort.json
+output/creator-pages/live-trend/products.json
+output/creator-pages/live-trend/contract.json

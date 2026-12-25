@@ -1,7 +1,8 @@
 // 公開用のフォルダを作る。データをパスワードで暗号化し、画面（live-index.html）と一緒に出力する。
 // 使い方: node build-site.mjs [data.json の場所] [出力フォルダ]
 //   既定は 同じフォルダの data.json → 同じフォルダの site/（site/ とパスワードは .gitignore 済み）
-//   data.json（ライブ）と同じフォルダに video.json（動画）・cohort.json（コホート）があれば、同じパスワードで一緒に暗号化する。
+//   data.json（ライブ）と同じフォルダに video.json（動画）・cohort.json（コホート）・products.json（商品）・contract.json（契約）があれば、
+//   同じパスワードで一緒に暗号化する。
 //   画面は、ある分のデータだけタブを出す（全体タブは data.json と video.json の両方があるとき）。
 // パスワードは環境変数 LIVE_PASSWORD、無ければ同じフォルダの .live-password（1行）から読む。どちらも無ければ作る。
 // 変えるときは値を書き換えて作り直す。
@@ -32,12 +33,12 @@ const seal = (file) => {
 mkdirSync(outDir, { recursive: true });
 copyFileSync(join(here, 'live-index.html'), join(outDir, 'index.html'));
 const done = [];
-for (const name of ['data.json', 'video.json', 'cohort.json']) {
+for (const name of ['data.json', 'video.json', 'cohort.json', 'products.json', 'contract.json']) {
   const src = name === 'data.json' ? dataPath : join(dirname(dataPath), name);
   if (!existsSync(src)) continue;
   writeFileSync(join(outDir, name), seal(src));
   done.push(name);
 }
-if (!done.length) throw new Error('データが1つもありません（data.json / video.json / cohort.json）');
+if (!done.length) throw new Error('データが1つもありません（data.json / video.json / cohort.json など）');
 writeFileSync(join(outDir, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 console.log('ok ->', outDir, done.join(', '));

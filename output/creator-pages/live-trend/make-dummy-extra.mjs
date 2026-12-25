@@ -1,5 +1,5 @@
 // 画面確認用のダミー video.json と cohort.json を作る（実際の売上やクリエイター名は入れない）。
-// 使い方: node make-dummy-extra.mjs   → 同じフォルダに video.json と cohort.json を書く（どちらも .gitignore 済み）
+// 使い方: node make-dummy-extra.mjs   → 同じフォルダに video.json・cohort.json・products.json・contract.json を書く（どれも .gitignore 済み）
 // ライブ用の data.json は make-dummy-data.mjs で作る。ハンドルと期間は同じにしてある。
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -14,7 +14,8 @@ const p2 = (n) => String(n).padStart(2, '0');
 const GENRES = ['美容', '食品', 'ファッション', '日用品', '家電'];
 
 // ---- video.json ----
-// creators: ハンドル|当月|前月同期|前月|直近7日|前の7日|売れた動画（本）|うち1万円以上（本）|上位1本の割合（%）|上位3本の割合（%）|当月投稿分の割合（%）|再生（千回）|注文（件）|当月の投稿（本）|メイン商品のジャンル
+// months:   月ごとの動画売上（"YYYY-MM 千円,…"、古い順、最後は当月）。全体タブの推移に使う。無くてもよい
+// creators: ハンドル|当月|前月同期|前月|直近7日|前の7日|売れた動画（本）|うち1万円以上（本）|最上位商品の割合（%）|上位3商品の割合（%）|当月投稿分の割合（%）|再生（千回）|注文（件）|当月の投稿（本）|メイン商品のジャンル
 //   売上は千円。先頭6項目はライブの data.json と同じ並び。不明な値は空
 // videos:   ハンドル|投稿日（MM-DD）|売上（千円）|注文（件）|再生（千回）|商品名     当月に売れた動画。クリエイターごとに売上の多い順で最大5行
 // products: 売上（千円）|注文（件）|販売人数（人）|直近7日（千円）|前の7日（千円）|売っている人（カンマ区切り）|商品名
@@ -51,6 +52,7 @@ writeFileSync(join(here, 'video.json'), `${JSON.stringify({
   avail, updated: '2026-12-22', roster: 120,
   tot: { cur: sumAt(1) * 1000, same: sumAt(2) * 1000, prev: sumAt(3) * 1000 },
   days: dayTot.map((g, i) => `12-${p2(i + 1)} ${Math.round(g * scale)}`).join(','),
+  months: ['2026-07', '2026-08', '2026-09', '2026-10'].map((m, i) => `${m} ${Math.round(sumAt(3) * (0.5 + i * 0.12))}`).concat([`2026-11 ${sumAt(3)}`, `2026-12 ${sumAt(1)}`]).join(','),
   creators, videos,
   products: [...prodMap].sort((x, y) => y[1].g - x[1].g).map(([n, p]) => `${p.g}|${p.o}|${p.cr.size}|${p.w1}|${p.w0}|${[...p.cr].slice(0, 6).join(',')}|${n}`),
 })}\n`);
@@ -80,4 +82,44 @@ for (let i = 1; i <= 120; i++) {
   cohort.push(`${a}|${jm}|${g.join(',')}|${p.join(',')}|${l.join(',')}|${xm}`);
 }
 writeFileSync(join(here, 'cohort.json'), `${JSON.stringify({ avail, updated: '2026-12-22', months, creators: cohort })}\n`);
+
+// ---- products.json ----（商品タブ。無ければ画面は video.json と data.json の商品データから作る）
+// products: 商品ID|動画売上（千円）|ライブ売上（千円）|動画の注文（件）|ライブの注文（件）|直近7日（千円）|前の7日（千円）|ジャンル|商品名
+// sellers:  商品ID|ハンドル|動画売上（千円）|ライブ売上（千円）        その商品を当月に売った人
+// videos:   商品ID|ハンドル|投稿日（MM-DD）|売上（千円）|注文（件）|再生（千回）|動画ID|タイトル   その商品の当月に売れた動画（動画IDとタイトルは空でもよい）
+const P = { products: [], sellers: [], videos: [] };
+for (let k = 1; k <= 34; k++) {
+  const id = `P${String(k).padStart(4, '0')}`, mode = k % 5; // 0: ライブのみ、1: 動画のみ、ほか: 両方
+  const ns = k % 6 === 0 ? 1 : int(1, 7);
+  let vg = 0, lg = 0, vo = 0, lo = 0;
+  for (let q = 0; q < ns; q++) {
+    const a = `dummy_creator_${p2(int(1, 46))}`;
+    if (P.sellers.some((s) => s.startsWith(`${id}|${a}|`))) continue;
+    const sv = mode === 0 ? 0 : Math.round(int(5, 900) / Math.sqrt(k)), sl = mode === 1 ? 0 : Math.round(int(5, 700) / Math.sqrt(k));
+    P.sellers.push(`${id}|${a}|${sv}|${sl}`);
+    vg += sv; lg += sl; vo += sv ? Math.max(1, Math.round(sv / int(2, 6))) : 0; lo += sl ? Math.max(1, Math.round(sl / int(2, 6))) : 0;
+    let left = sv;
+    for (let j = 0; j < 3 && left > 0; j++) {
+      const g = j === 2 ? left : Math.max(1, Math.round(left * (int(40, 80) / 100)));
+      left -= g;
+      P.videos.push(`${id}|${a}|12-${p2(int(1, el))}|${g}|${Math.max(1, Math.round(g / int(2, 6)))}|${int(3, 500)}|${k % 3 ? '7' + String(int(1e8, 9e8)) + String(int(1e8, 9e8)) : ''}|${k % 2 ? `ダミー動画タイトル ${k}-${q + 1}-${j + 1}` : ''}`);
+    }
+  }
+  const tot = vg + lg;
+  P.products.push(`${id}|${vg}|${lg}|${vo}|${lo}|${Math.round(tot * (int(10, 55) / 100))}|${Math.round(tot * (int(10, 45) / 100))}|${k % 7 === 0 ? '' : GENRES[k % GENRES.length]}|ダミー商品 ${k}`);
+}
+writeFileSync(join(here, 'products.json'), `${JSON.stringify({ avail, updated: '2026-12-22', ...P })}\n`);
+
+// ---- contract.json ----（契約タブ。契約台帳から、画面に要る項目だけを写す。氏名・住所・メールアドレスは入れない）
+// creators: ハンドル|ステータス（契約台帳のまま：締結済・生成済・未生成・失注 など）|契約書の送信日（YYYY-MM-DD）|最終督促日（YYYY-MM-DD）|督促回数（回）
+//   台帳にある人だけを入れる。台帳に無い在籍中のクリエイターは、画面が「台帳になし」として未契約に数える
+const contract = [];
+cohort.forEach((s, i) => {
+  const a = s.split('|')[0], r = i % 10;
+  if (r === 3 || r === 7) return; // 台帳になし
+  const st = r === 5 ? '生成済' : r === 8 ? (i % 20 === 8 ? '未生成' : '失注') : i % 33 === 0 ? '' : '締結済';
+  contract.push(`${a}|${st}|${st === '締結済' || st === '生成済' ? `2026-${p2(int(7, 11))}-${p2(int(1, 28))}` : ''}|${st === '生成済' ? `2026-12-${p2(int(1, 15))}` : ''}|${st === '生成済' ? int(1, 3) : ''}`);
+});
+writeFileSync(join(here, 'contract.json'), `${JSON.stringify({ updated: '2026-12-22', creators: contract })}\n`);
+console.log('ok products', P.products.length, 'sellers', P.sellers.length, 'videos', P.videos.length, '| contract', contract.length);
 console.log('ok video creators', creators.length, 'videos', videos.length, 'products', prodMap.size, '| cohort creators', cohort.length);

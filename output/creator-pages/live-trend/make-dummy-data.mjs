@@ -63,6 +63,8 @@ const data = {
   avail, updated: '2026-12-22',
   tot: { cur: sumAt(1) * 1000, same: sumAt(2) * 1000, prev: sumAt(3) * 1000 },
   days: dayTot.map((g, i) => `12-${p2(i + 1)} ${g}`).join(','),
+  // 月ごとのライブ売上（千円）。古い順。最後は当月（途中まで）。全体タブの推移に使う。無くてもよい
+  months: ['2026-07', '2026-08', '2026-09', '2026-10'].map((m, i) => `${m} ${Math.round(sumAt(3) * (0.45 + i * 0.13))}`).concat([`2026-11 ${sumAt(3)}`, `2026-12 ${sumAt(1)}`]).join(','),
   sameLives: Math.round(sumAt(7) * 0.65), roster: 120, excluded: ['dummy_excluded_01', 'dummy_excluded_02'],
   creators,
   lives: lives.map((l) => l.row),
