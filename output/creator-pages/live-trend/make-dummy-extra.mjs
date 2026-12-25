@@ -32,7 +32,9 @@ for (let i = 1; i <= 46; i++) {
   const nv = stop ? 0 : int(1, 24), ge = Math.min(nv, int(0, 9));
   const t1 = stop ? '' : int(15, 80), t3 = stop ? '' : Math.min(100, t1 + int(5, 25));
   const v = stop ? 0 : int(30, 1800), o = stop ? 0 : Math.max(1, Math.round(cur / int(2, 6)));
-  creators.push([a, cur, same, prev, w1, w0, nv, ge, t1, t3, stop ? '' : int(5, 95), v, o, i % 10 === 0 ? '' : int(0, 40), i % 6 === 0 ? '' : GENRES[i % GENRES.length]].join('|'));
+  creators.push([a, cur, same, prev, w1, w0, nv, ge, t1, t3, stop ? '' : int(5, 95), v, o, i % 10 === 0 ? '' : int(0, 40), i % 6 === 0 ? '' : GENRES[i % GENRES.length],
+    // 16〜20番目: 前月同期の値（投稿本数・売れた動画・うち1万円以上・再生（千回）・注文）。「売上の変化の要因」に使う（不明は空）
+    ...(i % 4 === 0 ? ['', '', '', '', ''] : [int(0, 40), int(1, 24), int(0, 9), int(30, 1800), Math.max(1, Math.round(same / int(2, 6)))])].join('|'));
   let left = cur;
   for (let j = 0; j < Math.min(nv, 5) && left > 0; j++) {
     const g = j === 4 ? left : Math.max(1, Math.round(left * (int(30, 60) / 100)));
