@@ -57,7 +57,7 @@ writeFileSync(join(here, 'video.json'), `${JSON.stringify({
 
 // ---- cohort.json ----
 // months:   表示する月（YYYY-MM）を古い順に。最後の月は途中まででよい（avail に最終日を入れる）
-// creators: ハンドル|獲得月（YYYY-MM、紐付けた月）|月別の売上（千円、動画＋ライブ、カンマ区切り）|月別の投稿数（本）|月別の配信回数（回）
+// creators: ハンドル|獲得月（YYYY-MM、紐付けた月）|月別の売上（千円、動画＋ライブ、カンマ区切り）|月別の投稿数（本）|月別の配信回数（回）|離脱月（YYYY-MM、在籍中は空）
 //   カンマ区切りの3つは months と同じ並び・同じ個数。獲得月が months より前の人もそのまま入れる
 const months = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
 const cohort = [];
@@ -67,15 +67,17 @@ for (let i = 1; i <= 120; i++) {
   const j = Math.max(0, months.indexOf(jm));
   const strong = int(0, 100) < 35, g = [], p = [], l = [];
   let level = strong ? int(200, 2500) : int(0, 150);
+  // 弱い人の一部は、獲得の1か月以上あとに離脱する（離脱月より後は投稿も配信も売上もなし）
+  const xi = !strong && i % 4 === 1 && j + 1 < months.length ? int(j + 1, months.length - 1) : -1, xm = xi < 0 ? '' : months[xi];
   months.forEach((m, k) => {
-    if (m < jm) { g.push(0); p.push(0); l.push(0); return; }
+    if (m < jm || (xm && m > xm)) { g.push(0); p.push(0); l.push(0); return; }
     const age = k - j, alive = int(0, 100) < (strong ? 92 : 78 - age * 9);
     level = Math.round(level * (int(70, 150) / 100));
     const posts = alive ? int(0, 22) : 0, livesN = alive && int(0, 100) < 40 ? int(1, 12) : 0;
     p.push(posts); l.push(livesN);
     g.push(posts + livesN > 0 || strong ? Math.round(level * (k === months.length - 1 ? 0.65 : 1)) : 0);
   });
-  cohort.push(`${a}|${jm}|${g.join(',')}|${p.join(',')}|${l.join(',')}`);
+  cohort.push(`${a}|${jm}|${g.join(',')}|${p.join(',')}|${l.join(',')}|${xm}`);
 }
 writeFileSync(join(here, 'cohort.json'), `${JSON.stringify({ avail, updated: '2026-12-22', months, creators: cohort })}\n`);
 console.log('ok video creators', creators.length, 'videos', videos.length, 'products', prodMap.size, '| cohort creators', cohort.length);

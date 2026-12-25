@@ -254,23 +254,26 @@ $('a-note').innerHTML=`<h2>数字の見方</h2><p>出典：TikTok Shop パート
 
 // ---- コホートタブ（cohort.json）----
 const drawCohort=d=>{const M=d.months,n=M.length,ml=m=>+m.slice(5)+'月',yl=m=>m.slice(2,4)+'年'+ +m.slice(5)+'月',ar=s=>{const x=(s||'').split(',').map(v=>+v||0);return M.map((_,i)=>x[i]||0)};
-const A=d.creators.map(s=>{const[a,j,g,p,l]=s.split('|');const r={a,j,g:ar(g),p:ar(p),l:ar(l)};r.ji=j<M[0]?-1:M.indexOf(j);r.act=M.map((_,i)=>i>=r.ji&&r.p[i]+r.l[i]>0);return r}).filter(r=>r.j&&(r.ji>=0||r.j<M[0]));
-const mon=M.map((m,i)=>{const in_=A.filter(r=>r.ji<=i),ac=in_.filter(r=>r.act[i]);return{nw:cnt(A,r=>r.ji===i),tot:in_.length,ac:ac.length,g:in_.reduce((s,r)=>s+r.g[i],0),sell:cnt(in_,r=>r.g[i]>0)}});
+// 6つ目の離脱月（YYYY-MM、在籍中は空）は無くてもよい。無いデータでは離脱の表示を出さない
+const HX=d.creators.some(s=>s.split('|').length>5),YM=/^\d{4}-\d{2}$/;
+const A=d.creators.map(s=>{const[a,j,g,p,l,x]=s.split('|');const r={a,j,g:ar(g),p:ar(p),l:ar(l),x:YM.test((x||'').trim())?x.trim():''};r.ji=j<M[0]?-1:M.indexOf(j);r.in=M.map((m,i)=>i>=r.ji&&(!r.x||r.x>m));r.act=M.map((_,i)=>i>=r.ji&&r.p[i]+r.l[i]>0);return r}).filter(r=>r.j&&(r.ji>=0||r.j<M[0]));
+const mon=M.map((m,i)=>{const in_=A.filter(r=>r.ji<=i),ac=in_.filter(r=>r.act[i]);return{nw:cnt(A,r=>r.ji===i),out:cnt(in_,r=>r.x===m),stay:cnt(A,r=>r.in[i]),tot:in_.length,ac:ac.length,g:in_.reduce((s,r)=>s+r.g[i],0),sell:cnt(in_,r=>r.g[i]>0)}});
 const L=mon[n-1],pr=(a,b)=>b>0?(a/b*100).toFixed(1)+'%':'-';
 $('c-ttl').textContent=`${ml(M[n-1])}のアクティブは${num(L.ac)}人（${pr(L.ac,L.tot)}）、売上は${man(L.g)}万円`;
 $('c-per').textContent=`TikTok Shop CAP所属クリエイター　獲得月ごとの推移　${yl(M[0])}〜${yl(M[n-1])}${d.avail?`（${ml(M[n-1])}は${+d.avail.slice(8)}日まで）`:''}${d.updated?`　（${MD(d.updated)}更新）`:''}`;
 $('c-sum').innerHTML=tbl(['指標',...M.map(yl)],[['獲得人数（人）',...mon.map(x=>num(x.nw))],['累計人数（人）',...mon.map(x=>num(x.tot))],
+...(HX?[['離脱人数（人）',...mon.map(x=>num(x.out))],['在籍人数（人）',...mon.map(x=>num(x.stay))],['離脱率',...mon.map((x,i)=>pr(x.out,(i?mon[i-1].stay:cnt(A,r=>r.ji<0&&(!r.x||r.x>=M[0])))+x.nw))]]:[]),
 ['アクティブ人数（人）',...mon.map(x=>num(x.ac))],['アクティブ率',...mon.map(x=>pr(x.ac,x.tot))],
 ['売上（万円）',...mon.map(x=>man(x.g))],['売上の前月比',...mon.map((x,i)=>i?pc(x.g,mon[i-1].g):'-')],
 ['売上のあった人数（人）',...mon.map(x=>num(x.sell))],['アクティブ1人あたり売上（万円）',...mon.map(x=>x.ac?man(x.g/x.ac):'-')]]);
 // 獲得月ごとの表。行が獲得月、列が経過月または暦の月
 const CO=[...(A.some(r=>r.ji<0)?[{k:-1,t:`${yl(M[0])}より前`}]:[]),...M.map((m,i)=>({k:i,t:yl(m)}))].map(c=>({...c,m:A.filter(r=>r.ji===c.k)})).filter(c=>c.m.length);
-const MT=[['rate','アクティブ率'],['act','アクティブ人数（人）'],['g','売上（万円）'],['gp','1人あたり売上（万円）'],['gr','売上の前月比']];let mt='rate',md='el';
-const cell=(c,i)=>{const ac=cnt(c.m,r=>r.act[i]),g=c.m.reduce((s,r)=>s+r.g[i],0);return{ac,g,rate:ac/c.m.length,gp:g/c.m.length}};
+const MT=[...(HX?[['stay','在籍率']]:[]),['rate','アクティブ率'],['act','アクティブ人数（人）'],['g','売上（万円）'],['gp','1人あたり売上（万円）'],['gr','売上の前月比']];let mt='rate',md='el';
+const cell=(c,i)=>{const ac=cnt(c.m,r=>r.act[i]),g=c.m.reduce((s,r)=>s+r.g[i],0);return{ac,g,rate:ac/c.m.length,gp:g/c.m.length,stay:cnt(c.m,r=>r.in[i])/c.m.length}};
 const mx=()=>{const el=md==='el',cols=el?M.map((_,i)=>i):M.map((_,i)=>i),rows=CO.filter(c=>!el||c.k>=0);
 const val=(c,j)=>{const i=el?c.k+j:j;if(i>=n||i<Math.max(c.k,0))return null;const x=cell(c,i),p=i>Math.max(c.k,0)?cell(c,i-1):null;return{...x,gr:p&&p.g>0?x.g/p.g:null,first:i===Math.max(c.k,0)}};
-const all=rows.flatMap(c=>cols.map(j=>val(c,j))).filter(Boolean),top=Math.max(1e-9,...all.map(x=>mt==='gr'?0:mt==='rate'?1:x[mt==='act'?'ac':mt]));
-const show=x=>mt==='rate'?(x.rate*100).toFixed(1)+'%':mt==='act'?num(x.ac):mt==='g'?man(x.g):mt==='gp'?man(x.gp):x.gr==null?'-':pc(x.gr,1);
+const all=rows.flatMap(c=>cols.map(j=>val(c,j))).filter(Boolean),top=Math.max(1e-9,...all.map(x=>mt==='gr'?0:mt==='rate'||mt==='stay'?1:x[mt==='act'?'ac':mt]));
+const show=x=>mt==='rate'||mt==='stay'?(x[mt]*100).toFixed(1)+'%':mt==='act'?num(x.ac):mt==='g'?man(x.g):mt==='gp'?man(x.gp):x.gr==null?'-':pc(x.gr,1);
 $('c-mx').innerHTML=`<thead><tr><th>獲得月</th><th>人数（人）</th>${cols.map(j=>`<th>${el?(j?j+'か月後':'獲得月'):yl(M[j])}</th>`).join('')}</tr></thead><tbody>${rows.map(c=>`<tr><td><b>${c.t}</b></td><td>${num(c.m.length)}</td>${cols.map(j=>{const x=val(c,j);if(!x)return '<td></td>';if(mt==='gr')return `<td class="${x.gr==null?'':x.gr>=1.3?'up':x.gr<=.7?'dn':''}">${show(x)}</td>`;const w=x[mt==='act'?'ac':mt]/top;return `<td style="background:color-mix(in srgb,var(--up) ${Math.round(Math.max(0,Math.min(1,w))*34)}%,transparent)">${show(x)}</td>`}).join('')}</tr>`).join('')}</tbody>`;
 for(const b of $('c-ctl').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===mt||b.dataset.d===md);
 $('c-mxn').textContent=(el?`列は獲得月からの経過月です。${yl(M[0])}より前に獲得した人は経過月が出せないため、「暦の月」で見られます。`:'列は暦の月です。')+(d.avail?`${ml(M[n-1])}は${+d.avail.slice(8)}日までの数字です。`:'')};
@@ -279,11 +282,12 @@ $('c-ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 const R=A.map(r=>({...r,cur:r.g[n-1]})).sort((x,y)=>y.cur-x.cur).map((r,i)=>({...r,rk:i+1}));
 const flt=wide('c-list',[['順位',r=>r.rk,r=>r.rk,'',1],['クリエイター',r=>`<b>${esc(r.a)}</b>`,r=>r.a.toLowerCase(),'nm',1],
 ['獲得月',r=>r.j.replace('-','/'),r=>r.j,'',1],
+...(HX?[['離脱月',r=>r.x?r.x.replace('-','/'):'-',r=>r.x||null,'',1]]:[]),
 ...M.map((m,i)=>[`${yl(m)}<br>（万円）`,r=>i<r.ji?'':man(r.g[i]),r=>i<r.ji?null:r.g[i],i===n-1?'cur':'']),
 [`${ml(M[n-1])}の<br>投稿（本）`,r=>r.p[n-1],r=>r.p[n-1]],[`${ml(M[n-1])}の<br>配信（回）`,r=>r.l[n-1],r=>r.l[n-1]],
-['アクティブ<br>だった月数',r=>`${cnt(r.act,Boolean)} / ${n-Math.max(r.ji,0)}`,r=>cnt(r.act,Boolean)]],R,{sort:2+n});
-ctl('c-lctl','c-q',[['','すべて'],['on',`${ml(M[n-1])}アクティブ`,r=>r.act[n-1]],['off',`${ml(M[n-1])}は投稿も配信もなし`,r=>!r.act[n-1]],['new',`${ml(M[n-1])}に獲得`,r=>r.ji===n-1]],flt,r=>r.a);
-$('c-note').innerHTML=`<h2>数字の見方</h2><p>獲得月は、MCNに紐付けた月です。クリエイターを獲得月ごとにまとめて、その後の動きを追っています。</p><p>アクティブは、その月に動画の投稿かライブ配信が1回以上あった人です。アクティブ率は、アクティブ人数÷その時点までに獲得した人数です。</p><p>売上は動画経由とライブ経由の合計です。1人あたり売上は、その獲得月の全員で割った数字です。売上の前月比は30%以上の増加を緑、30%以上の減少を赤にしています。</p><p>表の色の濃さは、数字の大きさを表します。</p>`;
+['アクティブ<br>だった月数',r=>`${cnt(r.act,Boolean)} / ${n-Math.max(r.ji,0)}`,r=>cnt(r.act,Boolean)]],R,{sort:2+n+(HX?1:0)});
+ctl('c-lctl','c-q',[['','すべて'],...(HX?[['stay','在籍中のみ',r=>!r.x],['left','離脱した人',r=>!!r.x]]:[]),['on',`${ml(M[n-1])}アクティブ`,r=>r.act[n-1]],['off',`${ml(M[n-1])}は投稿も配信もなし`,r=>!r.act[n-1]],['new',`${ml(M[n-1])}に獲得`,r=>r.ji===n-1]],flt,r=>r.a);
+$('c-note').innerHTML=`<h2>数字の見方</h2><p>獲得月は、MCNに紐付けた月です。クリエイターを獲得月ごとにまとめて、その後の動きを追っています。</p><p>アクティブは、その月に動画の投稿かライブ配信が1回以上あった人です。アクティブ率は、アクティブ人数÷その時点までに獲得した人数です。</p><p>売上は動画経由とライブ経由の合計です。1人あたり売上は、その獲得月の全員で割った数字です。売上の前月比は30%以上の増加を緑、30%以上の減少を赤にしています。</p>${HX?'<p>離脱月は、MCNとの紐付けが外れた月です。在籍人数は月末時点の人数、離脱率は、その月の離脱人数÷（前月末の在籍人数＋その月の獲得人数）です。在籍率は、その獲得月の人数のうち月末に在籍している人の割合です。</p>':''}<p>表の色の濃さは、数字の大きさを表します。</p>`;
 };
 
 // ---- 読み込みとタブ ----
