@@ -14,7 +14,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 10px;
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #gate{max-width:380px;margin:18vh auto;padding:24px;text-align:center}#gate h1{font-size:20px}#gate form{display:flex;gap:8px;margin-top:16px}#gate input,#gate button{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 14px;background:var(--bg);color:var(--ink)}#gate input{flex:1}#gate button{background:var(--ink);color:var(--bg);border-color:var(--ink);cursor:pointer}#gerr{color:var(--dn);min-height:1.6em;font-size:14px;margin-top:8px}
 .tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink);margin:6px 0 20px;overflow-x:auto}.tabs button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--soft);color:var(--sub);cursor:pointer;white-space:nowrap}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.dl.mo span{visibility:visible!important}.alert{display:block;border:1px solid var(--dn);border-left-width:6px;border-radius:8px;background:var(--dnbg);color:var(--ink);padding:10px 14px;margin:12px 0 0;text-decoration:none;font-size:15px}.alert b{color:var(--dn)}.bdg{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:11px;background:var(--dn);color:#fff;font-size:12px;line-height:22px;text-align:center}.dt a{color:inherit}.lg{display:inline-flex;align-items:center;gap:5px;margin-left:10px}.lg i{width:12px;height:12px;display:inline-block}.ctl .sep{flex:0 0 12px}.big tbody.nd>tr:first-child{cursor:default}.mx td,.mx th{text-align:right}.mx td:first-child,.mx th:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+.dl.mo span{visibility:visible!important}#a-sum th:nth-child(2),#a-sum td:nth-child(2){background:var(--upbg);font-weight:700;color:var(--ink)}.pies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;margin-top:8px}.pie h3{font-size:16px;margin:0 0 8px}.pw{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.pc{width:170px;height:170px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,transparent 41%,#000 42%);mask:radial-gradient(circle,transparent 41%,#000 42%)}.pw table{width:auto;flex:1 1 240px}.sw{display:inline-block;width:12px;height:12px;margin-right:8px;border:1px solid var(--line);vertical-align:-1px}.alert{display:block;border:1px solid var(--dn);border-left-width:6px;border-radius:8px;background:var(--dnbg);color:var(--ink);padding:10px 14px;margin:12px 0 0;text-decoration:none;font-size:15px}.alert b{color:var(--dn)}.bdg{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:11px;background:var(--dn);color:#fff;font-size:12px;line-height:22px;text-align:center}.dt a{color:inherit}.lg{display:inline-flex;align-items:center;gap:5px;margin-left:10px}.lg i{width:12px;height:12px;display:inline-block}.ctl .sep{flex:0 0 12px}.big tbody.nd>tr:first-child{cursor:default}.mx td,.mx th{text-align:right}.mx td:first-child,.mx th:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
 </style></head><body>
 <div id="gate" hidden><h1>CAP 売上トレンド</h1><p class="sub">パスワードを入力してください（一度入力すれば、この端末では次回から入力不要です）</p><form id="gf"><input id="gpw" type="password" autocomplete="off" aria-label="パスワード"><button>開く</button></form><p id="gerr" role="alert"></p></div>
 <main id="main">
@@ -59,6 +59,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 10px;
 <div id="t-product" role="tabpanel" aria-labelledby="tb-product" hidden>
 <header><h1 id="p-ttl"></h1><p class="sub" id="p-per"></p></header>
 <section><h2>動画とライブの比較</h2><div class="scroll"><table id="p-sum"></table></div></section>
+<section><h2>取り扱い商品の内訳</h2><p class="sub">当月に売上のあった商品を、ジャンルと売上の規模で分けています</p><div class="ctl" id="p-pm"></div><div class="pies" id="p-pie"></div><p class="sub" id="p-pien"></p></section>
 <section id="p-grp"></section>
 <section><h2>すべての商品</h2><p class="sub">当月の売上合計が多い順。見出しを押すと、その指標で並べ替えます。行を押すと、売っている人とその商品の動画が開きます</p>
 <div class="ctl" id="p-ctl"><input id="p-q" type="search" placeholder="商品名で検索" aria-label="商品名で検索"></div><div class="scroll bw"><table class="big" id="p-list"></table></div></section>
@@ -280,14 +281,15 @@ $('a-mon').innerHTML=tbl(['指標',...mo.map(x=>YL(x.m)+(x.m===curM?`<br>（${P.
 const s=(l,k)=>l.reduce((a,r)=>a+r[k],0),VA=A.map(r=>r.v),LA=A.map(r=>r.l);
 const row=(n,f,b)=>{const x=f('prev'),y=f('same'),z=f('cur'),p=f('w0'),q=f('w1');return[n,man(x),man(y),b?`<b>${man(z)}</b>`:man(z),pc(z,x),pc(z,y),man(p),b?`<b>${man(q)}</b>`:man(q),pc(q,p)]};
 const tt={v:{prev:tv.prev/1e3,same:tv.same/1e3,cur:tv.cur/1e3,w0:s(VA,'w0'),w1:s(VA,'w1')},l:{prev:tl.prev/1e3,same:tl.same/1e3,cur:tl.cur/1e3,w0:s(LA,'w0'),w1:s(LA,'w1')}};
-const act=k=>cnt(A,r=>r[k]>0),H=PH(P);H.splice(4,0,'前月比<br>（MoM）');
+const act=k=>cnt(A,r=>r[k]>0),H=PH(P);H.splice(4,0,'前月比<br>（MoM）');H[2]=H[2].replace('前月同期','前月同期（MTD）');H[5]='前月同期比<br>（MTD比）';
+const ro=r=>[r[0],r[3],r[1],r[4],r[2],r[5],r[7],r[6],r[8]];
 const NW=A.filter(r=>r.nw),EX=A.filter(r=>!r.nw);
-$('a-sum').innerHTML=tbl(H,[row('売上合計（万円）',k=>tt.v[k]+tt.l[k],1),row('うち動画（万円）',k=>tt.v[k]),row('うちライブ（万円）',k=>tt.l[k]),
+$('a-sum').innerHTML=tbl(ro(H),[row('売上合計（万円）',k=>tt.v[k]+tt.l[k],1),row('うち動画（万円）',k=>tt.v[k]),row('うちライブ（万円）',k=>tt.l[k]),
 ['ライブの割合',...['prev','same','cur'].map(k=>sh(tt.l[k],tt.v[k]+tt.l[k])),'-','-',...['w0','w1'].map(k=>sh(tt.l[k],tt.v[k]+tt.l[k])),'-'],
 ...(jm?[['当月に獲得した新規クリエイターの売上（万円）','-','-',man(s(NW,'cur')),'-','-',man(s(NW,'w0')),man(s(NW,'w1')),pc(s(NW,'w1'),s(NW,'w0'))],row('既存クリエイターの売上（万円）',k=>s(EX,k))]:[]),
 ['売上のあった人数（人）',num(act('prev')),num(act('same')),num(act('cur')),pc(act('cur'),act('prev')),pc(act('cur'),act('same')),num(act('w0')),num(act('w1')),pc(act('w1'),act('w0'))],
 ['うち動画で売上（人）',...['prev','same','cur'].map(k=>num(cnt(A,r=>r.v[k]>0))),'-','-',...['w0','w1'].map(k=>num(cnt(A,r=>r.v[k]>0))),'-'],
-['うちライブで売上（人）',...['prev','same','cur'].map(k=>num(cnt(A,r=>r.l[k]>0))),'-','-',...['w0','w1'].map(k=>num(cnt(A,r=>r.l[k]>0))),'-']]);
+['うちライブで売上（人）',...['prev','same','cur'].map(k=>num(cnt(A,r=>r.l[k]>0))),'-','-',...['w0','w1'].map(k=>num(cnt(A,r=>r.l[k]>0))),'-']].map(ro));
 const R=A.filter(r=>r.cur||r.prev).map((r,i)=>({...r,rk:i+1}));
 const flt=wide('a-list',[['順位',r=>r.rk,r=>r.rk,'',1],['クリエイター',r=>NMC(r,0)+(r.nw?'<small><span>新規</span></small>':''),r=>r.a.toLowerCase(),'nm',1],
 ['当月 合計<br>（万円）',r=>man(r.cur),r=>r.cur,'cur'],['うち動画<br>（万円）',r=>man(r.v.cur),r=>r.v.cur],['うちライブ<br>（万円）',r=>man(r.l.cur),r=>r.l.cur],
@@ -298,7 +300,7 @@ const flt=wide('a-list',[['順位',r=>r.rk,r=>r.rk,'',1],['クリエイター',r
 ['ライブ<br>前月同期比',r=>pc(r.l.cur,r.l.same),r=>r.l.same>0?r.l.cur/r.l.same:null,r=>SG(r.l.cur,r.l.same)],
 ['直近7日<br>（万円）',r=>man(r.w1),r=>r.w1],...(jm?[['獲得月',r=>r.j?r.j.replace('-','/'):'-',r=>r.j||null,'',1]]:[])],R,{cls:r=>r.t.includes('up')?'t-up':r.t.includes('down')?'t-down':''});
 ctl('a-ctl','a-q',[['','すべて'],['up','伸びた',r=>r.t.includes('up')],['down','落ちた',r=>r.t.includes('down')],['drop','前月同期の半分以下',r=>r.t.includes('drop')],...(jm?[['nw','当月の新規',r=>r.nw],['ex','既存',r=>!r.nw]]:[]),['both','動画とライブの両方',r=>r.v.cur>0&&r.l.cur>0],['v','動画のみ',r=>r.v.cur>0&&!r.l.cur],['l','ライブのみ',r=>r.l.cur>0&&!r.v.cur]],flt,r=>r.a);
-$('a-note').innerHTML=`<h2>数字の見方</h2><p>出典：TikTok Shop パートナーセンター（MCN）。動画経由とライブ経由の売上を足した数字です。商品カードなど、それ以外の経路は含みません。</p><p>前月比（MoM）は、当月と前月1か月の比較です。当月は途中までなので、月の途中では低く出ます。同じ日数で比べるときは前月同期比を見てください。前月同期比は30%以上の増加を緑、30%以上の減少を赤にしています。</p><p>行の色と「伸びた」「落ちた」は、動画とライブを足した直近7日と前の7日の比較です。</p>${hasN||jm?'<p>新規は、その月に獲得した（紐付けた）クリエイターです。月ごとの新規・既存の売上はコホートのデータから出しているため、合計が売上合計と少しずれることがあります。</p>':''}${lv.avail!==vd.avail?`<p>動画は${MD(vd.avail)}まで、ライブは${MD(lv.avail)}までのデータです。期間の見出しは早いほうの日付に合わせています。</p>`:''}<p>クリエイターごとの内訳は「動画」「ライブ」のタブで見られます。</p>`;
+$('a-note').innerHTML=`<h2>数字の見方</h2><p>出典：TikTok Shop パートナーセンター（MCN）。動画経由とライブ経由の売上を足した数字です。商品カードなど、それ以外の経路は含みません。</p><p>当月の数字の表は、色の付いた列が当月です。前月比（MoM）は、当月と前月1か月の比較です。当月は途中までなので、月の途中では低く出ます。同じ日数で比べるときは、前月同期（MTD、前月の同じ日まで）と前月同期比を見てください。前月同期比は30%以上の増加を緑、30%以上の減少を赤にしています。</p><p>行の色と「伸びた」「落ちた」は、動画とライブを足した直近7日と前の7日の比較です。</p>${hasN||jm?'<p>新規は、その月に獲得した（紐付けた）クリエイターです。月ごとの新規・既存の売上はコホートのデータから出しているため、合計が売上合計と少しずれることがあります。</p>':''}${lv.avail!==vd.avail?`<p>動画は${MD(vd.avail)}まで、ライブは${MD(lv.avail)}までのデータです。期間の見出しは早いほうの日付に合わせています。</p>`:''}<p>クリエイターごとの内訳は「動画」「ライブ」のタブで見られます。</p>`;
 };
 
 // ---- コホートタブ（cohort.json）----
@@ -357,9 +359,21 @@ $('p-ttl').textContent=`売上のあった商品は${num(B.length)}点、動画�
 $('p-per').textContent=`TikTok Shop CAP所属クリエイター　当月${P?`　${MD(P.ms)}〜${MD(P.av)}`:''}${src.updated?`　（${MD(src.updated)}更新）`:''}`;
 $('p-sum').innerHTML=tbl(['指標','動画','ライブ','合計'],[['売上のあった商品（点）',num(nV),num(nL),num(B.length)],['うち、もう一方では売れていない商品（点）',num(nV-nB),num(nL-nB),num(B.length-nB)],['売上（万円）',man(sv),man(slv),`<b>${man(sv+slv)}</b>`],['注文（件）',num(sum(B,'vo')),num(sum(B,'lo')),num(sum(B,'o'))],['1商品あたり売上（万円）',nV?man(sv/nV):'-',nL?man(slv/nL):'-',B.length?man((sv+slv)/B.length):'-']]);
 const pcard=(t,h,k,srt,f)=>[t,h,k,srt,f];
+// 取り扱い商品の内訳（ドーナツ型の円グラフ）。色は緑の濃淡だけにして、数字は横の表で読めるようにする
+const BAND=[['100万円以上',1000,1/0],['30万〜100万円',300,1000],['10万〜30万円',100,300],['1万〜10万円',10,100],['1万円未満',0,10]],HG=B.some(p=>p.gn);let pm='n';
+const pie=(t,it)=>{const u=pm==='n',tot=it.reduce((s,x)=>s+x[1],0)||1,col=i=>`color-mix(in srgb,var(--up) ${Math.round(100-i*(82/Math.max(1,it.length-1)))}%,var(--bg))`;let acc=0;
+const g=it.map((x,i)=>{const a=acc/tot*100;acc+=x[1];return `${col(i)} ${a}% ${acc/tot*100}%`}).join(',');
+return `<div class="pie"><h3>${t}</h3><div class="pw"><div class="pc" style="background:conic-gradient(${g})" role="img" aria-label="${t}の円グラフ。数字は右の表にあります"></div><table>${tbl([t,u?'商品数（点）':'売上（万円）','割合'],it.map((x,i)=>[`<i class="sw" style="background:${col(i)}"></i>${esc(x[0])}`,u?num(x[1]):man(x[1]),(x[1]/tot*100).toFixed(1)+'%']))}</table></div></div>`};
+const pies=()=>{const v=p=>pm==='n'?1:p.g,gm=new Map();for(const p of B)gm.set(p.gn||'ジャンル不明',(gm.get(p.gn||'ジャンル不明')||0)+v(p));
+const gs=[...gm].sort((x,y)=>y[1]-x[1]),gi=gs.length>8?[...gs.slice(0,7),['その他',gs.slice(7).reduce((s,x)=>s+x[1],0)]]:gs;
+$('p-pie').innerHTML=(HG?pie('ジャンル別',gi):'')+pie('規模別（当月の売上）',BAND.map(([n,lo,hi])=>[n,B.filter(p=>p.g>=lo&&p.g<hi).reduce((s,p)=>s+v(p),0)]));
+for(const b of $('p-pm').children)b.setAttribute('aria-pressed',b.dataset.m===pm)};
+$('p-pm').innerHTML='<button data-m="n">商品数で見る</button><button data-m="g">売上で見る</button>';$('p-pm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pm=b.dataset.m;pies()}});pies();
+$('p-pien').textContent=HG?'':'ジャンル別は、商品のジャンルがデータに入ると表示されます。';
 $('p-grp').innerHTML=cards(B,[pcard('動画で売れている商品','当月の動画売上が多い順','v',(x,y)=>y.vg-x.vg,r=>[`${r.nvs}人が動画で販売`,man(r.vg)+'万円']),
 pcard('ライブで売れている商品','当月のライブ売上が多い順','l',(x,y)=>y.lg-x.lg,r=>[`${r.nls}人がライブで販売`,man(r.lg)+'万円']),
 pcard('動画とライブの両方で売れている商品','どちらでも売上がある商品。売上合計が多い順','both',(x,y)=>y.g-x.g,r=>[`動画 ${man(r.vg)} ／ ライブ ${man(r.lg)}万円`,man(r.g)+'万円']),
+pcard('複数人が売っていて売上が高い商品','3人以上が売っている商品。売上合計が多い順。ほかの人もまねしやすい商品です','many',(x,y)=>y.g-x.g,r=>[`${r.ns}人が販売 ・ 1人あたり ${man(r.g/r.ns)}万円`,man(r.g)+'万円']),
 pcard('1人だけが売っている商品','当月15万円以上で、売っているのが1人だけ。ほかの人に広げる余地があります','solo',(x,y)=>y.g-x.g,r=>[`売っているのは ${esc(r.sl[0]?r.sl[0].a:'1人')}`,man(r.g)+'万円'])]);
 const HW=B.some(p=>p.w1!=null),sh=(a,b)=>b>0?(a/b*100).toFixed(1)+'%':'-',chip=p=>`<small>${p.gn?`<i>${esc(p.gn)}</i>`:''}${p.vg>0?'<span>動画</span>':''}${p.lg>0?'<span>ライブ</span>':''}</small>`;
 const VL=x=>x.id?`<a href="https://www.tiktok.com/@${encodeURIComponent(KEY(x.a))}/video/${encodeURIComponent(x.id)}" target="_blank" rel="noopener noreferrer">動画を開く</a>`:'-';
@@ -367,7 +381,7 @@ const HT=B.some(p=>p.vd.some(x=>x.t)),HI=B.some(p=>p.vd.some(x=>x.id));
 const flt=wide('p-list',[['順位',r=>r.rk,r=>r.rk,'',1],['商品',r=>`<button aria-expanded="false" title="${esc(r.a)}">${esc(r.a)}</button>${chip(r)}`,r=>r.a,'nm',1],
 ['当月 合計<br>（万円）',r=>man(r.g),r=>r.g,'cur'],['うち動画<br>（万円）',r=>man(r.vg),r=>r.vg],['うちライブ<br>（万円）',r=>man(r.lg),r=>r.lg],['ライブの<br>割合',r=>sh(r.lg,r.g),r=>r.g>0?r.lg/r.g:null],
 ['注文<br>（件）',r=>num(r.o),r=>r.o],['単価<br>（円）',r=>r.o?num(r.g*1e3/r.o):'-',r=>r.o?r.g/r.o:null],
-['動画で<br>販売（人）',r=>r.nvs,r=>r.nvs],['ライブで<br>販売（人）',r=>r.nls,r=>r.nls],
+['販売人数<br>（人）',r=>r.ns,r=>r.ns],['1人あたり<br>売上（万円）',r=>r.ns?man(r.g/r.ns):'-',r=>r.ns?r.g/r.ns:null],['動画で<br>販売（人）',r=>r.nvs,r=>r.nvs],['ライブで<br>販売（人）',r=>r.nls,r=>r.nls],
 ...(HW?[['直近7日<br>（万円）',r=>r.w1!=null?man(r.w1):'-',r=>r.w1],['前の7日比',r=>r.w1==null?'-':r.w0>=10?pc(r.w1,r.w0):r.w1>=10?'新規':'-',r=>r.w0>=10?r.w1/r.w0:null,r=>r.w1==null?'':r.w0>=10?SG(r.w1,r.w0):r.w1>=10?'up':'']]:[])],B,
 {det:r=>`<p class="cap">売っている人（売上の大きい順）</p>${r.sl.length?`<div class="scroll"><table>${tbl(['クリエイター','合計（万円）','動画（万円）','ライブ（万円）'],r.sl.map(x=>[`<b>${esc(x.a)}</b>`,x.vg==null?'-':man(x.vg+x.lg),x.vg==null?'-':man(x.vg),man(x.lg)]))}</table></div>`:'<p class="ln">-</p>'}
 <p class="cap">この商品の動画（売上の大きい順）</p>${r.vd.length?`<div class="scroll"><table>${tbl(['クリエイター','投稿日','売上（万円）','注文（件）','再生（千回）',...(HT?['タイトル']:[]),...(HI?['動画']:[])],r.vd.slice(0,20).map(x=>[`<b>${esc(x.a)}</b>`,x.d||'-',man(x.g),num(x.o),num(x.v),...(HT?[esc(x.t)||'-']:[]),...(HI?[VL(x)]:[])]),[0,1,...(HT?[5]:[])])}</table></div>`:'<p class="ln">動画のデータはありません</p>'}`});
