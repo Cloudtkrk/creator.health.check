@@ -239,7 +239,9 @@ return{M,n,A:d.creators.map(s=>{const[a,j,g,p,l,x]=s.split('|');const r={a,j,g:a
 const SALES=D=>{const m=new Map();for(const src of[D.video,D.live])if(src)for(const s of src.creators){const h=head6(s),e=m.get(KEY(h.a))||{cur:0,prev:0};e.cur+=h.cur;e.prev+=h.prev;m.set(KEY(h.a),e)}return m};
 // 契約の状況。対象は在籍中のクリエイター（cohort.json があればそこから、無ければ売上データに出てくる人）
 // 休眠は、獲得から3か月以上たっていて、直近3か月に投稿も配信も無い人（cohort.json に3か月以上あるときだけ判定）
-let CTC;const CT=D=>{if(CTC)return CTC;if(!D.contract)return null;const co=D.cohort?CH(D.cohort):null,sl=SALES(D),canD=!!(co&&co.n>=3);
+// 契約のタブと、全体タブの未契約の知らせは、いったん非表示。true にすると戻る（contract.json も読みにいく）
+const SHOW_CONTRACT=false;
+let CTC;const CT=D=>{if(CTC)return CTC;if(!SHOW_CONTRACT||!D.contract)return null;const co=D.cohort?CH(D.cohort):null,sl=SALES(D),canD=!!(co&&co.n>=3);
 const S=new Map((D.contract.creators||[]).map(s=>{const[a,st,sent,rem,k]=s.split('|');return[KEY(a),{st:(st||'').trim(),sent:(sent||'').trim(),rem:(rem||'').trim(),k:NZ(k)}]}));
 const base=co?co.A.filter(r=>!r.x):[...new Set([D.video,D.live].filter(Boolean).flatMap(x=>x.creators.map(s=>s.split('|')[0])))].map(a=>({a}));
 const L=base.map(r=>{const c=S.get(KEY(r.a)),s=sl.get(KEY(r.a)),act=co?co.M.map((_,i)=>r.p[i]+r.l[i]>0):null,li=act?act.lastIndexOf(true):-1;
@@ -418,7 +420,7 @@ const u=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.i)},key,b64(P.d));r
 const store={get:()=>{try{return localStorage.getItem('lt_pw')}catch{return null}},set:v=>{try{v==null?localStorage.removeItem('lt_pw'):localStorage.setItem('lt_pw',v)}catch{}}};
 const TABS=[['all','全体'],['video','動画'],['live','ライブ'],['product','商品'],['cohort','コホート'],['contract','契約']];
 const start=D=>{const hasP=!!(D.products||(D.video&&(D.video.products||[]).length)||(D.live&&(D.live.products||[]).length));
-const ok={all:D.live&&D.video,video:D.video,live:D.live,product:hasP,cohort:D.cohort,contract:D.contract},run={all:()=>drawAll(D),video:()=>drawVideo(D.video),live:()=>draw(D.live),product:()=>drawProduct(D),cohort:()=>drawCohort(D.cohort),contract:()=>drawContract(D)},done={},av=TABS.filter(([k])=>ok[k]);
+const ok={all:D.live&&D.video,video:D.video,live:D.live,product:hasP,cohort:D.cohort,contract:SHOW_CONTRACT&&D.contract},run={all:()=>drawAll(D),video:()=>drawVideo(D.video),live:()=>draw(D.live),product:()=>drawProduct(D),cohort:()=>drawCohort(D.cohort),contract:()=>drawContract(D)},done={},av=TABS.filter(([k])=>ok[k]);
 if(!av.length){$('err').textContent='データを読み込めませんでした。ページを開き直してください';return}
 let ct=null;try{ct=CT(D)}catch(e){console.error(e)}const bad=ct?(ct.canD?ct.act.no:ct.all.no):0;
 $('err').hidden=true;$('tabs').innerHTML=av.map(([k,t])=>`<button role="tab" data-k="${k}" id="tb-${k}" aria-controls="t-${k}">${t}${k==='contract'&&bad?`<span class="bdg" title="未契約の人数">${bad}</span>`:''}</button>`).join('');$('tabs').hidden=av.length<2;
@@ -429,6 +431,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('tabs').addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;const l=[...$('tabs').children],i=l.findIndex(b=>b.getAttribute('aria-selected')==='true'),b=l[(i+d+l.length)%l.length];show(b.dataset.k,1);b.focus()});
 addEventListener('hashchange',()=>{show(location.hash.slice(1));scrollTo(0,0)});show(location.hash.slice(1))};
 const isE=j=>!!(j&&j.d&&j.s&&j.i&&j.n),get=f=>fetch(f).then(r=>r.ok?r.json():null).catch(()=>null),FILES={live:'data.json',video:'video.json',cohort:'cohort.json',products:'products.json',contract:'contract.json'};
+if(!SHOW_CONTRACT)delete FILES.contract;
 Promise.all(Object.values(FILES).map(get)).then(async l=>{const raw=Object.fromEntries(Object.keys(FILES).map((k,i)=>[k,l[i]]));
 if(!Object.values(raw).some(isE))return start(raw);
 const open=async(pw,silent)=>{const D={};try{for(const k in raw)D[k]=isE(raw[k])?await dec(raw[k],pw):raw[k]}catch{if(silent)store.set(null);else $('gerr').textContent='パスワードが違います';return false}
