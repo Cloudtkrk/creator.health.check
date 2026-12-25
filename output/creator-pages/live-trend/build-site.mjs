@@ -33,7 +33,7 @@ const seal = (file) => {
 mkdirSync(outDir, { recursive: true });
 copyFileSync(join(here, 'live-index.html'), join(outDir, 'index.html'));
 const done = [];
-for (const name of ['data.json', 'video.json', 'cohort.json', 'products.json', 'contract.json', 'starter.json']) {
+for (const name of ['data.json', 'video.json', 'cohort.json', 'products.json', 'contract.json', 'starter.json', 'history.json']) {
   const src = name === 'data.json' ? dataPath : join(dirname(dataPath), name);
   if (!existsSync(src)) continue;
   writeFileSync(join(outDir, name), seal(src));

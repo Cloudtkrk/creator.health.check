@@ -1,5 +1,5 @@
 // 画面確認用のダミー video.json と cohort.json を作る（実際の売上やクリエイター名は入れない）。
-// 使い方: node make-dummy-extra.mjs   → 同じフォルダに video.json・cohort.json・products.json・contract.json・starter.json を書く（どれも .gitignore 済み）
+// 使い方: node make-dummy-extra.mjs   → 同じフォルダに video.json・cohort.json・products.json・contract.json・starter.json・history.json を書く（どれも .gitignore 済み）
 // ライブ用の data.json は make-dummy-data.mjs で作る。ハンドルと期間は同じにしてある。
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -136,4 +136,15 @@ for (let i = 1; i <= 42; i++) {
 }
 writeFileSync(join(here, 'starter.json'), `${JSON.stringify({ avail, updated: '2026-12-22', creators: starter })}\n`);
 console.log('ok starter', starter.length);
+
+// ---- history.json ----（全体タブで行を押すと出る、クリエイターごとの月ごとの推移。無ければ画面は cohort.json の合計だけを使う）
+// months:   月のリスト（YYYY-MM、古い順、最後は当月）
+// creators: ハンドル|動画売上（千円、月ごとにカンマ区切り）|ライブ売上（千円）|投稿本数（本）|ライブ配信回数（回）|ライブ配信時間（時間）
+const hm = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'], history = [];
+for (let i = 1; i <= 46; i++) {
+  const st = i % 5 === 0 ? int(1, 4) : 0, bv = int(20, 900) / Math.sqrt(i), bl = i % 3 === 0 ? 0 : int(20, 700) / Math.sqrt(i), ser = (f) => hm.map((_, k) => (k < st ? 0 : Math.round(f(k)))).join(',');
+  history.push([`dummy_creator_${p2(i)}`, ser((k) => bv * (0.5 + k * 0.12) * int(80, 120) / 100), ser((k) => bl * (0.4 + k * 0.14) * int(75, 125) / 100), ser(() => int(4, 40)), ser(() => (bl ? int(2, 22) : 0)), ser(() => (bl ? int(4, 60) : 0))].join('|'));
+}
+writeFileSync(join(here, 'history.json'), `${JSON.stringify({ months: hm, creators: history })}\n`);
+console.log('ok history', history.length);
 console.log('ok video creators', creators.length, 'videos', videos.length, 'products', prodMap.size, '| cohort creators', cohort.length);
