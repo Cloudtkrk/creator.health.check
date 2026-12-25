@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CAP ライブ売上トレンド</title><meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="CAP所属クリエイターのTikTok Shopライブ売上を見る社内用ダッシュボード。当月と前月、直近7日と前の7日の比較、伸びた人・落ちた人、売れた配信、クリエイター別の一覧を増加を緑、減少を赤で示し、主要な指標を横に並べた表で表示する。">
+<title>CAP 売上トレンド</title><meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="CAP所属クリエイターのTikTok Shop売上を、全体・動画・ライブ・コホートのタブで見る社内用ダッシュボード。当月と前月、直近7日と前の7日の比較、伸びた人・落ちた人、売れた配信、クリエイター別の一覧を増加を緑、減少を赤で示し、主要な指標を横に並べた表で表示する。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#161413);--ink:light-dark(#1b1a19,#f3efec);--sub:light-dark(#66605b,#b3aba4);--line:light-dark(#dedad6,#3a3532);--soft:light-dark(#f5f3f1,#221f1d);--up:light-dark(#0a7a4b,#4cc38a);--dn:light-dark(#c0362c,#ff7b6e);--upbg:color-mix(in srgb,var(--up) 9%,var(--bg));--dnbg:color-mix(in srgb,var(--dn) 8%,var(--bg))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 main{max-width:1880px;margin:auto;padding:24px 16px 64px}
 h1{font-size:clamp(27px,4.6vw,44px);line-height:1.2;margin:4px 0 8px;text-wrap:balance}h2{font-size:22px;margin:0 0 2px;line-height:1.35}
@@ -13,24 +13,58 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 10px;
 .up{color:var(--up);font-weight:700}.dn{color:var(--dn);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #gate{max-width:380px;margin:18vh auto;padding:24px;text-align:center}#gate h1{font-size:20px}#gate form{display:flex;gap:8px;margin-top:16px}#gate input,#gate button{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 14px;background:var(--bg);color:var(--ink)}#gate input{flex:1}#gate button{background:var(--ink);color:var(--bg);border-color:var(--ink);cursor:pointer}#gerr{color:var(--dn);min-height:1.6em;font-size:14px;margin-top:8px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink);margin:6px 0 20px;overflow-x:auto}.tabs button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--soft);color:var(--sub);cursor:pointer;white-space:nowrap}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lg{display:inline-flex;align-items:center;gap:5px;margin-left:10px}.lg i{width:12px;height:12px;display:inline-block}.ctl .sep{flex:0 0 12px}.big tbody.nd>tr:first-child{cursor:default}.mx td,.mx th{text-align:right}.mx td:first-child,.mx th:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
 </style></head><body>
-<div id="gate" hidden><h1>CAP ライブ売上トレンド</h1><p class="sub">パスワードを入力してください（一度入力すれば、この端末では次回から入力不要です）</p><form id="gf"><input id="gpw" type="password" autocomplete="off" aria-label="パスワード"><button>開く</button></form><p id="gerr" role="alert"></p></div>
+<div id="gate" hidden><h1>CAP 売上トレンド</h1><p class="sub">パスワードを入力してください（一度入力すれば、この端末では次回から入力不要です）</p><form id="gf"><input id="gpw" type="password" autocomplete="off" aria-label="パスワード"><button>開く</button></form><p id="gerr" role="alert"></p></div>
 <main id="main">
+<span class="tag">社内用：個人別の売上を含みます</span><nav class="tabs" id="tabs" role="tablist" aria-label="画面の切り替え" hidden></nav><p class="sub" id="err">読み込み中</p>
+<div id="t-live" role="tabpanel" aria-labelledby="tb-live" hidden>
 <style>.tag{display:inline-block;background:var(--ink);color:var(--bg);font-size:13px;padding:2px 10px;border-radius:4px;margin-bottom:10px}
 .days{display:flex;align-items:flex-end;gap:clamp(2px,.6vw,7px);height:230px;margin-top:24px;border-bottom:2px solid var(--ink)}
 .days div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px}.days i{display:block;width:100%;background:var(--up)}.days b{white-space:nowrap}
 .dl{display:flex;gap:clamp(2px,.6vw,7px);font-size:13px;color:var(--sub)}.dl span{flex:1;text-align:center}@media(max-width:600px){.dl span:nth-child(even){visibility:hidden}}</style>
-<header><span class="tag">社内用：個人別の売上を含みます</span><h1 id="ttl">読み込み中</h1><p class="sub" id="per"></p></header>
+<header><h1 id="ttl"></h1><p class="sub" id="per"></p></header>
 <div class="days" id="days"></div><div class="dl" id="dl"></div><p class="sub" style="margin-top:6px">1日ごとのライブ売上（万円、配信の開始日で集計）</p>
 <section><h2>全体の数字</h2><div class="scroll"><table id="sum"></table></div></section>
 <style>.grp{margin-top:28px}.grp:first-child{margin-top:0}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.card{border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:10px;padding:12px 14px}.g-up .card{border-top-color:var(--up)}.g-down .card,.g-drop .card{border-top-color:var(--dn)}.cn{font-size:14px;font-weight:700;min-height:2.6em;line-height:1.3;overflow-wrap:anywhere}.cb{font-size:26px;font-weight:700;line-height:1.3;margin-top:4px}.g-up .cb{color:var(--up)}.g-down .cb,.g-drop .cb{color:var(--dn)}.cs{font-size:13px;color:var(--sub)}</style>
 <section id="grp"></section>
 <section><h2>売上の大きかった配信</h2><p class="sub">当月の上位15配信</p><div class="scroll"><table id="top"></table></div></section>
 <style>.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ctl button,.ctl input,.ctl select{font:inherit;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:0 14px}.ctl button{cursor:pointer;font-size:14px}.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ctl input{flex:1 1 200px}:focus-visible{outline:3px solid var(--up);outline-offset:2px}
-.big{font-size:13px}.big th{vertical-align:bottom;line-height:1.35;background:var(--soft)}.big th{padding:6px 10px}.big tbody.c>tr:first-child>td{height:30px}.big td{padding:4px 10px;line-height:1.5}.big tbody.c>tr:first-child{cursor:pointer}.big tbody.c>tr:first-child:hover>td{background:var(--soft)}.big td{background:var(--bg)}.big .nm{position:sticky;left:0;z-index:1;text-align:left;white-space:nowrap;border-right:1px solid var(--line)}#lw{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow:auto;overscroll-behavior:auto}.big>thead th{position:sticky;top:0;z-index:3;box-shadow:inset 0 -1px var(--line)}.big>thead th.nm{z-index:4}.big>thead th{cursor:pointer;user-select:none}.big>thead th:hover{color:var(--ink)}.big>thead th[aria-sort=descending]::after{content:' ▼';font-size:10px}.big>thead th[aria-sort=ascending]::after{content:' ▲';font-size:10px}.big .nm button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.big .nm small{color:var(--sub);font-size:12px;margin-left:8px}.big .nm small span{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:4px;line-height:1.4}.big .nm small i{font-style:normal}.big .nm small span.up{background:var(--up);border-color:var(--up);color:var(--bg);font-weight:400}.big .nm small span.dn{background:var(--dn);border-color:var(--dn);color:var(--bg);font-weight:400}.big tbody.t-up>tr:first-child>td{background:var(--upbg)}.big tbody.t-down>tr:first-child>td{background:var(--dnbg)}.big td.cur{font-weight:700}.big td.x{padding:0;border-bottom:0;white-space:normal;text-align:left}.dt{position:sticky;left:0;width:var(--w,100%);background:var(--soft);padding:12px 14px 16px;border-bottom:1px solid var(--line)}.dt td,.dt th{background:none}.dt p.cap{margin:16px 0 2px;font-size:14px;font-weight:700}.dt td.l{white-space:normal;min-width:160px}.ln{font-size:14px;margin-top:6px}.dt>.scroll+.ln{margin-top:12px}.dt>.ln+.scroll{margin-top:12px}@media(max-width:600px){.big .nm button{max-width:110px}.big .nm small i{display:none}}</style>
+.big{font-size:13px}.big th{vertical-align:bottom;line-height:1.35;background:var(--soft)}.big th{padding:6px 10px}.big tbody.c>tr:first-child>td{height:30px}.big td{padding:4px 10px;line-height:1.5}.big tbody.c>tr:first-child{cursor:pointer}.big tbody.c>tr:first-child:hover>td{background:var(--soft)}.big td{background:var(--bg)}.big .nm{position:sticky;left:0;z-index:1;text-align:left;white-space:nowrap;border-right:1px solid var(--line)}.bw{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow:auto;overscroll-behavior:auto}.big>thead th{position:sticky;top:0;z-index:3;box-shadow:inset 0 -1px var(--line)}.big>thead th.nm{z-index:4}.big>thead th{cursor:pointer;user-select:none}.big>thead th:hover{color:var(--ink)}.big>thead th[aria-sort=descending]::after{content:' ▼';font-size:10px}.big>thead th[aria-sort=ascending]::after{content:' ▲';font-size:10px}.big .nm button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.big .nm small{color:var(--sub);font-size:12px;margin-left:8px}.big .nm small span{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:4px;line-height:1.4}.big .nm small i{font-style:normal}.big .nm small span.up{background:var(--up);border-color:var(--up);color:var(--bg);font-weight:400}.big .nm small span.dn{background:var(--dn);border-color:var(--dn);color:var(--bg);font-weight:400}.big tbody.t-up>tr:first-child>td{background:var(--upbg)}.big tbody.t-down>tr:first-child>td{background:var(--dnbg)}.big td.cur{font-weight:700}.big td.x{padding:0;border-bottom:0;white-space:normal;text-align:left}.dt{position:sticky;left:0;width:var(--w,100%);background:var(--soft);padding:12px 14px 16px;border-bottom:1px solid var(--line)}.dt td,.dt th{background:none}.dt p.cap{margin:16px 0 2px;font-size:14px;font-weight:700}.dt td.l{white-space:normal;min-width:160px}.ln{font-size:14px;margin-top:6px}.dt>.scroll+.ln{margin-top:12px}.dt>.ln+.scroll{margin-top:12px}@media(max-width:600px){.big .nm button{max-width:110px}.big .nm small i{display:none}}</style>
 <section><h2>すべてのクリエイター</h2><p class="sub">当月のライブ売上が多い順。見出しを押すと、その指標で並べ替えます。前月同期比は前月の同じ日までとの比較（売上・配信回数・配信時間）で、30%以上の増加を緑、30%以上の減少を赤にしています。行の色と「伸びた」「落ちた」は、直近7日と前の7日の比較です。<span id="gnh" hidden>名前の横はメイン商品のジャンル。</span>行を押すと当月の配信と売れている商品が開きます</p>
-<div class="ctl" id="ctl"><input id="q" type="search" placeholder="ハンドルで検索" aria-label="ハンドルで検索"></div><div class="scroll" id="lw"><table class="big" id="list"></table></div></section>
+<div class="ctl" id="ctl"><input id="q" type="search" placeholder="ハンドルで検索" aria-label="ハンドルで検索"></div><div class="scroll bw" id="lw"><table class="big" id="list"></table></div></section>
 <section class="sub" id="note"></section>
+</div>
+<div id="t-all" role="tabpanel" aria-labelledby="tb-all" hidden>
+<header><h1 id="a-ttl"></h1><p class="sub" id="a-per"></p></header>
+<div class="days" id="a-days"></div><div class="dl" id="a-dl"></div><p class="sub" style="margin-top:6px">1日ごとの売上（万円）　<span class="lg"><i style="background:var(--ink)"></i>動画</span><span class="lg"><i style="background:var(--up)"></i>ライブ</span></p>
+<section><h2>全体の数字</h2><div class="scroll"><table id="a-sum"></table></div></section>
+<section><h2>すべてのクリエイター（動画＋ライブ）</h2><p class="sub">当月の売上合計が多い順。見出しを押すと、その指標で並べ替えます</p>
+<div class="ctl" id="a-ctl"><input id="a-q" type="search" placeholder="ハンドルで検索" aria-label="ハンドルで検索"></div><div class="scroll bw"><table class="big" id="a-list"></table></div></section>
+<section class="sub" id="a-note"></section>
+</div>
+<div id="t-video" role="tabpanel" aria-labelledby="tb-video" hidden>
+<header><h1 id="v-ttl"></h1><p class="sub" id="v-per"></p></header>
+<div class="days" id="v-days"></div><div class="dl" id="v-dl"></div><p class="sub" style="margin-top:6px">1日ごとの動画売上（万円）</p>
+<section><h2>全体の数字</h2><div class="scroll"><table id="v-sum"></table></div></section>
+<section id="v-grp"></section>
+<section><h2>売上の大きかった動画</h2><p class="sub">当月の上位15本</p><div class="scroll"><table id="v-top"></table></div></section>
+<section><h2>すべてのクリエイター</h2><p class="sub">当月の動画売上が多い順。見出しを押すと、その指標で並べ替えます。行を押すと当月に売れた動画が開きます</p>
+<div class="ctl" id="v-ctl"><input id="v-q" type="search" placeholder="ハンドルで検索" aria-label="ハンドルで検索"></div><div class="scroll bw"><table class="big" id="v-list"></table></div></section>
+<section id="v-psec"><h2>商品</h2><p class="sub">当月の動画売上が多い順。行を押すと売っている人が開きます</p>
+<div class="ctl" id="v-pctl"><input id="v-pq" type="search" placeholder="商品名で検索" aria-label="商品名で検索"></div><div class="scroll bw"><table class="big" id="v-plist"></table></div></section>
+<section class="sub" id="v-note"></section>
+</div>
+<div id="t-cohort" role="tabpanel" aria-labelledby="tb-cohort" hidden>
+<header><h1 id="c-ttl"></h1><p class="sub" id="c-per"></p></header>
+<section><h2>月ごとの数字</h2><div class="scroll"><table id="c-sum"></table></div></section>
+<section><h2>獲得月ごとの推移</h2><p class="sub">行が獲得月です。見る指標と列の並びを切り替えられます</p>
+<div class="ctl" id="c-ctl"></div><div class="scroll"><table class="mx" id="c-mx"></table></div><p class="sub" id="c-mxn" style="margin-top:6px"></p></section>
+<section><h2>クリエイターごとの月別売上</h2><p class="sub">最新月の売上が多い順。見出しを押すと、その指標で並べ替えます</p>
+<div class="ctl" id="c-lctl"><input id="c-q" type="search" placeholder="ハンドルで検索" aria-label="ハンドルで検索"></div><div class="scroll bw"><table class="big" id="c-list"></table></div></section>
+<section class="sub" id="c-note"></section>
+</div>
 </main><script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const man=k=>(k/10).toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1}),pc=(a,b)=>b>0?(a>=b?'+':'−')+Math.abs((a/b-1)*100).toFixed(1)+'%':'-',sum=(l,f)=>l.reduce((s,x)=>s+x[f],0),num=x=>Math.round(x).toLocaleString('ja-JP');
@@ -110,16 +144,171 @@ const go=()=>{const q=$('q').value.trim().toLowerCase().replace(/^@/,''),g=$('gn
 $('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){f=b.dataset.f;go()}});$('q').addEventListener('input',go);if($('gn'))$('gn').addEventListener('change',go);
 $('note').innerHTML=`<h2>数字の見方</h2><p>出典：TikTok Shop パートナーセンター（MCN）。売上はライブ経由のみで、動画は含みません。</p><p>期間ごとの売上はクリエイター別の集計値です。配信別の数字は1日の区切りが朝9時のため、合計が1%ほどずれます。</p><p>配信別データの反映が遅いため、両方がそろう${md(av)}までを載せています。前月同期の配信回数は開始時刻から数えた値です。</p>${HV||HC||HR||HL?`<p>${[(HV||HL)&&'視聴者数中央値は、配信ごとの視聴者数の中央値で、同時視聴者数ではありません。',(HC||HL)&&'CTRは、商品クリック数÷商品表示回数です。',(HR||HL)&&'CVRは、SKU注文数÷商品クリック数です。'].filter(Boolean).join('')}</p>`:''}<p>紐付け済み${d.roster}人が対象です。紐付けが確認できなかった${d.excluded.length}人（${esc(d.excluded.join('、'))}）は除いています。</p>`;
 };
-// data.json が暗号化されていれば（build-site.mjs で作った公開用）、パスワードで復号してから表示する
+// ================= ここから下は、タブ（全体・動画・コホート）と読み込みの処理 =================
+const NZ=x=>x==null||String(x).trim()===''||isNaN(x)?null:+x,MD=x=>{const[,m,y]=x.split('-');return +m+'/'+ +y},ADD=(x,k)=>new Date(Date.parse(x)+k*864e5).toISOString().slice(0,10);
+const PER=av=>{const el=+av.slice(8),ms=av.slice(0,8)+'01',pe=ADD(ms,-1),ps=pe.slice(0,8)+'01';return{av,el,ms,pe,ps,pd:+pe.slice(8)}};
+const PH=P=>['指標',`前月<br>${MD(P.ps)}〜${MD(P.pe)}`,`前月同期<br>${MD(P.ps)}〜${MD(ADD(P.ps,P.el-1))}`,`当月<br>${MD(P.ms)}〜${MD(P.av)}`,'前月同期比',`前の7日<br>${MD(ADD(P.av,-13))}〜${MD(ADD(P.av,-7))}`,`直近7日<br>${MD(ADD(P.av,-6))}〜${MD(P.av)}`,'前の7日比'];
+const SG=(a,b)=>b>0?(a>=b*1.3?'up':a<=b*.7?'dn':''):'',PCT=x=>x!=null?x+'%':'-',cnt=(l,f)=>l.filter(f).length;
+const TG7=r=>[r.w1>=100&&r.w1>=r.w0*1.3&&'up',r.w0>=100&&r.w1<=r.w0*.7&&'down',r.same>=100&&r.cur<=r.same*.5&&'drop'].filter(Boolean);
+const NMC=(r,det)=>`${det?`<button aria-expanded="false">${esc(r.a)}</button>`:`<b>${esc(r.a)}</b>`}<small>${r.gn?`<i>${esc(r.gn)}</i>`:''}${(r.t||[]).filter(k=>k==='up'||k==='down').map(k=>`<span class="${k==='up'?'up':'dn'}">${k==='up'?'伸びた':'落ちた'}</span>`).join('')}</small>`;
+// 1日ごとの棒グラフ。D は [ラベル,[値…]]、cols は積み上げる色
+const bars=(el,dl,D,cols)=>{const mx=Math.max(1,...D.map(x=>x[1].reduce((s,v)=>s+v,0)));
+$(el).innerHTML=D.map(([k,v])=>{const t=v.reduce((s,x)=>s+x,0);return `<div title="${k} ${man(t)}万円">${t===mx?`<b>${man(t)}</b>`:''}${v.map((x,i)=>`<i style="height:${x/mx*88}%;background:${cols[i]}"></i>`).join('')}</div>`}).join('');
+$(dl).innerHTML=D.map(([k])=>`<span>${+k.slice(3)}</span>`).join('')};
+const cards=(A,defs)=>defs.map(([t,h,k,srt,f])=>{const l=A.filter(r=>r.t.includes(k)).sort(srt).slice(0,7);return `<div class="grp g-${k}"><h2>${t}</h2><p class="sub">${h}</p>${l.length?`<div class="cards">${l.map(r=>{const[a,b]=f(r);return `<div class="card"><div class="cn">${esc(r.a)}</div><div class="cb">${b}</div><div class="cs">${a}</div></div>`}).join('')}</div>`:'<p>該当者なし</p>'}</div>`}).join('');
+// 並べ替えできる横長の表。C は [見出し, 表示, 並べ替えに使う値, クラス, 最初の並び（1なら昇順）]。o.det があれば行を押すと開く
+const wide=(id,C,R,o={})=>{const T=$(id),W=T.parentNode,ds=o.sort==null?2:o.sort;
+T.innerHTML=`<thead><tr>${C.map((c,i)=>`<th class="${i===1?'nm':''}" data-i="${i}" tabindex="0" aria-sort="${i===ds?'descending':'none'}" title="押すと並べ替え">${c[0]}</th>`).join('')}</tr></thead>`+R.map((r,i)=>`<tbody class="c${o.det?'':' nd'}${o.cls?' '+o.cls(r):''}" data-i="${i}"><tr>${C.map(c=>`<td class="${typeof c[3]==='function'?c[3](r):c[3]||''}">${c[1](r)}</td>`).join('')}</tr>${o.det?`<tr hidden><td class="x" colspan="${C.length}"><div class="dt">${o.det(r)}</div></td></tr>`:''}</tbody>`).join('');
+const srt=th=>{const c=C[+th.dataset.i],cur=th.getAttribute('aria-sort'),asc=cur==='none'?!!c[4]:cur==='descending';
+for(const x of T.tHead.rows[0].cells)x.setAttribute('aria-sort','none');th.setAttribute('aria-sort',asc?'ascending':'descending');
+const v=b=>{const x=c[2](R[+b.dataset.i]);return x==null||x!==x?null:x};
+[...T.tBodies].sort((p,q)=>{const a=v(p),b=v(q);if(a==null||b==null)return a==null&&b==null?p.dataset.i-q.dataset.i:a==null?1:-1;const k=typeof a==='string'?a.localeCompare(b):a-b;return(asc?k:-k)||p.dataset.i-q.dataset.i}).forEach(b=>T.appendChild(b))};
+T.addEventListener('keydown',e=>{const th=e.target.closest('th[data-i]');if(th&&(e.key==='Enter'||e.key===' ')){e.preventDefault();srt(th)}});
+T.addEventListener('click',e=>{const th=e.target.closest('th[data-i]');if(th)return srt(th);if(!o.det||e.target.closest('.dt'))return;const b=e.target.closest('tbody.c');if(!b)return;const d=b.rows[1];d.hidden=!d.hidden;b.querySelector('button').setAttribute('aria-expanded',!d.hidden)});
+const fit=()=>T.style.setProperty('--w',W.clientWidth+'px');fit();new ResizeObserver(fit).observe(W);
+return fn=>{for(const b of T.tBodies)b.hidden=!fn(R[+b.dataset.i])}};
+// 絞り込みのボタンと検索。F は [キー, 表示, 条件]
+const ctl=(id,q,F,flt,key)=>{let f=F[0][0];$(id).insertAdjacentHTML('afterbegin',F.map(([k,t],i)=>`<button data-f="${k}" aria-pressed="${!i}">${t}</button>`).join(''));
+const go=()=>{const s=$(q).value.trim().toLowerCase().replace(/^@/,''),c=F.find(x=>x[0]===f)[2];flt(r=>(!c||c(r))&&key(r).toLowerCase().includes(s));for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.f===f)};
+$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){f=b.dataset.f;go()}});$(q).addEventListener('input',go)};
+const head6=s=>{const x=s.split('|');return{a:x[0],cur:+x[1]||0,same:+x[2]||0,prev:+x[3]||0,w1:+x[4]||0,w0:+x[5]||0,x}};
+
+// ---- 動画タブ（video.json）----
+const drawVideo=d=>{const P=PER(d.avail),T=d.tot;
+const K=['nv','ge','t1','t3','newp','v','o','post'];
+const A=d.creators.map(s=>{const r=head6(s);K.forEach((k,i)=>r[k]=NZ(r.x[6+i]));r.gn=(r.x[14]||'').trim();r.t=[...TG7(r),...(r.cur>=150&&r.t1>=50?['solo']:[]),...(r.cur>=200&&r.newp>=60?['new']:[]),...(r.cur>=500&&r.newp!=null&&r.newp<=25?['old']:[]),...(r.prev&&!r.cur?['stop']:[])];return r}).sort((x,y)=>y.cur-x.cur);
+const V=(d.videos||[]).map(s=>{const[a,dt,g,o,v,...p]=s.split('|');return{a,d:(dt||'').replace(/-/g,'/'),g:+g||0,o:+o||0,v:+v||0,p:p.join('|')}});
+const B=(d.products||[]).map(s=>{const[g,o,n,w1,w0,cr,...p]=s.split('|');return{a:p.join('|'),g:+g||0,o:+o||0,n:+n||0,w1:+w1||0,w0:+w0||0,cr:(cr||'').split(',').filter(Boolean)}}).sort((x,y)=>y.g-x.g);
+$('v-ttl').textContent=`動画売上は${man(T.cur/1e3)}万円、前月同期比${pc(T.cur,T.same)}`;
+$('v-per').textContent=`TikTok Shop CAP所属クリエイター　${MD(P.ms)}〜${MD(P.av)}　（${MD(d.updated)}更新）`;
+bars('v-days','v-dl',d.days.split(',').map(x=>x.split(' ')).map(([k,g])=>[k,[+g]]),['var(--up)']);
+const c1=sum(A,'w1'),c0=sum(A,'w0'),nP=cnt(A,r=>r.prev>0),nS=cnt(A,r=>r.same>0),nC=cnt(A,r=>r.cur>0),n1=cnt(A,r=>r.w1>0),n0=cnt(A,r=>r.w0>0),HPo=A.some(r=>r.post!=null);
+$('v-sum').innerHTML=tbl(PH(P),[
+['動画売上（万円）',man(T.prev/1e3),man(T.same/1e3),`<b>${man(T.cur/1e3)}</b>`,pc(T.cur,T.same),man(c0),`<b>${man(c1)}</b>`,pc(c1,c0)],
+['売上のあった人数（人）',num(nP),num(nS),num(nC),pc(nC,nS),num(n0),num(n1),pc(n1,n0)],
+['1人あたり売上（万円）',nP?man(T.prev/1e3/nP):'-',nS?man(T.same/1e3/nS):'-',nC?man(T.cur/1e3/nC):'-',pc(T.cur/nC,T.same/nS),n0?man(c0/n0):'-',n1?man(c1/n1):'-',pc(c1/n1,c0/n0)],
+['売れた動画（本）','-','-',num(sum(A,'nv')),'-','-','-','-'],
+...(HPo?[['当月の投稿（本）','-','-',num(sum(A,'post')),'-','-','-','-']]:[])]);
+const wk=r=>[`${man(r.w0)} → ${man(r.w1)}万円`,r.w0>=10?pc(r.w1,r.w0):'新規'];
+$('v-grp').innerHTML=cards(A,[['直近7日で伸びた人','前の7日より30%以上増、直近7日が10万円以上','up',(x,y)=>y.w1-x.w1,wk],
+['直近7日で落ちた人','前の7日より30%以上減、前の7日が10万円以上','down',(x,y)=>(y.w0-y.w1)-(x.w0-x.w1),wk],
+['前月同期から半分以下の人','前月同期が10万円以上','drop',(x,y)=>(y.same-y.cur)-(x.same-x.cur),r=>[`${man(r.same)} → ${man(r.cur)}万円`,pc(r.cur,r.same)]],
+['1本に頼っている人','当月15万円以上で、上位1本の動画が売上の50%以上','solo',(x,y)=>y.t1-x.t1,r=>[`当月${man(r.cur)}万円`,r.t1+'%']],
+['当月の新作で売れている人','当月20万円以上で、当月に投稿した動画が売上の60%以上','new',(x,y)=>y.cur-x.cur,r=>[`当月${man(r.cur)}万円`,r.newp+'%']],
+['過去の動画で売れ続けている人','当月50万円以上で、前月までの動画が売上の75%以上','old',(x,y)=>y.cur-x.cur,r=>[`当月${man(r.cur)}万円`,100-r.newp+'%']]]);
+const VH=['投稿日','売上（万円）','注文（件）','再生（千回）','商品'],vr=x=>[x.d||'-',man(x.g),num(x.o),num(x.v),esc(x.p)||'-'];
+$('v-top').innerHTML=tbl(['クリエイター',...VH],[...V].sort((x,y)=>y.g-x.g).slice(0,15).map(x=>[`<b>${esc(x.a)}</b>`,...vr(x)]),[0,1,5]);
+const R=A.filter(r=>r.cur||r.prev).map((r,i)=>({...r,rk:i+1}));
+const C=[['順位',r=>r.rk,r=>r.rk,'',1],['クリエイター',r=>NMC(r,1),r=>r.a.toLowerCase(),'nm',1],
+['当月<br>（万円）',r=>man(r.cur),r=>r.cur,'cur'],['前月<br>（万円）',r=>man(r.prev),r=>r.prev],
+['前月<br>同期比',r=>pc(r.cur,r.same),r=>r.same>0?r.cur/r.same:null,r=>SG(r.cur,r.same)],
+['直近7日<br>（万円）',r=>man(r.w1),r=>r.w1],
+['売れた動画（本） /<br>うち1万円以上',r=>`${r.nv??'-'} / ${r.ge??'-'}`,r=>r.nv],
+...(HPo?[['当月の<br>投稿（本）',r=>r.post??'-',r=>r.post]]:[]),
+['上位1本 /<br>上位3本',r=>r.t1!=null||r.t3!=null?`${PCT(r.t1)} / ${PCT(r.t3)}`:'-',r=>r.t1],
+['当月投稿分<br>の割合',r=>PCT(r.newp),r=>r.newp],
+['千再生あたり<br>売上（円）',r=>r.v?num(r.cur/r.v*1e3):'-',r=>r.v?r.cur/r.v:null],
+['単価<br>（円）',r=>r.o?num(r.cur*1e3/r.o):'-',r=>r.o?r.cur/r.o:null]];
+const flt=wide('v-list',C,R,{cls:r=>r.t.includes('up')?'t-up':r.t.includes('down')?'t-down':'',det:r=>{const l=V.filter(x=>x.a===r.a).sort((x,y)=>y.g-x.g);return l.length?`<p class="cap">当月に売れた動画（売上の大きい順）</p><div class="scroll"><table>${tbl(VH,l.map(vr),[0,4])}</table></div>`:'<p class="cap">当月に売れた動画はありません</p>'}});
+ctl('v-ctl','v-q',[['','すべて'],['up','伸びた',r=>r.t.includes('up')],['down','落ちた',r=>r.t.includes('down')],['drop','前月同期の半分以下',r=>r.t.includes('drop')],['solo','1本に依存',r=>r.t.includes('solo')],['stop','今月まだ売上なし',r=>r.t.includes('stop')]],flt,r=>r.a);
+$('v-psec').hidden=!B.length;
+if(B.length){const BR=B.map((r,i)=>({...r,rk:i+1}));
+const pf=wide('v-plist',[['順位',r=>r.rk,r=>r.rk,'',1],['商品',r=>`<button aria-expanded="false" title="${esc(r.a)}">${esc(r.a)}</button>`,r=>r.a,'nm',1],
+['当月<br>（万円）',r=>man(r.g),r=>r.g,'cur'],['注文<br>（件）',r=>num(r.o),r=>r.o],['単価<br>（円）',r=>r.o?num(r.g*1e3/r.o):'-',r=>r.o?r.g/r.o:null],
+['販売人数<br>（人）',r=>r.n,r=>r.n],['直近7日<br>（万円）',r=>man(r.w1),r=>r.w1],['前の7日<br>（万円）',r=>man(r.w0),r=>r.w0],
+['前の7日比',r=>r.w0>=10?pc(r.w1,r.w0):r.w1>=10?'新規':'-',r=>r.w0>=10?r.w1/r.w0:null,r=>r.w0>=10?SG(r.w1,r.w0):r.w1>=10?'up':'']],BR,
+{det:r=>`<p class="cap">売っている人</p><p class="ln">${r.cr.length?esc(r.cr.join('、'))+(r.n>r.cr.length?` ほか${r.n-r.cr.length}人`:''):'-'}</p>`});
+ctl('v-pctl','v-pq',[['','すべて'],['many','3人以上が販売',r=>r.n>=3],['one','1人だけが販売',r=>r.n===1]],pf,r=>r.a)}
+$('v-note').innerHTML=`<h2>数字の見方</h2><p>出典：TikTok Shop パートナーセンター（MCN）。売上は動画経由のみで、ライブは含みません。</p><p>前月同期比は前月の同じ日までとの比較で、30%以上の増加を緑、30%以上の減少を赤にしています。行の色と「伸びた」「落ちた」は、直近7日と前の7日の比較です。</p><p>上位1本・上位3本は、当月の売上のうち売上の大きい動画が占める割合です。当月投稿分の割合は、当月の売上のうち当月に投稿した動画が占める割合です。</p>${d.roster?`<p>紐付け済み${d.roster}人が対象です。</p>`:''}`;
+};
+
+// ---- 全体タブ（data.json と video.json の合算）----
+const drawAll=(lv,vd)=>{const P=PER(lv.avail<vd.avail?lv.avail:vd.avail),M=new Map();
+for(const[src,k]of[[vd,'v'],[lv,'l']])for(const s of src.creators){const h=head6(s),r=M.get(h.a)||{a:h.a,v:{cur:0,same:0,prev:0,w1:0,w0:0},l:{cur:0,same:0,prev:0,w1:0,w0:0}};r[k]=h;M.set(h.a,r)}
+const A=[...M.values()].map(r=>{for(const k of['cur','same','prev','w1','w0'])r[k]=r.v[k]+r.l[k];r.t=TG7(r);return r}).sort((x,y)=>y.cur-x.cur);
+const tv=vd.tot,tl=lv.tot,t={cur:tv.cur+tl.cur,same:tv.same+tl.same,prev:tv.prev+tl.prev};
+$('a-ttl').textContent=`全体の売上は${man(t.cur/1e3)}万円、前月同期比${pc(t.cur,t.same)}`;
+$('a-per').textContent=`TikTok Shop CAP所属クリエイター　動画＋ライブ　${MD(P.ms)}〜${MD(P.av)}　（${MD(lv.updated>vd.updated?lv.updated:vd.updated)}更新）`;
+const dm=new Map();for(const[src,i]of[[vd,0],[lv,1]])for(const x of src.days.split(',')){const[k,g]=x.split(' '),e=dm.get(k)||[0,0];e[i]=+g||0;dm.set(k,e)}
+bars('a-days','a-dl',[...dm].sort((x,y)=>x[0].localeCompare(y[0])),['var(--ink)','var(--up)']);
+const s=(l,k)=>l.reduce((a,r)=>a+r[k],0),VA=A.map(r=>r.v),LA=A.map(r=>r.l),sh=(a,b)=>b>0?(a/b*100).toFixed(1)+'%':'-';
+const row=(n,f,b)=>{const x=f('prev'),y=f('same'),z=f('cur'),p=f('w0'),q=f('w1');return[n,man(x),man(y),b?`<b>${man(z)}</b>`:man(z),pc(z,y),man(p),b?`<b>${man(q)}</b>`:man(q),pc(q,p)]};
+const tt={v:{prev:tv.prev/1e3,same:tv.same/1e3,cur:tv.cur/1e3,w0:s(VA,'w0'),w1:s(VA,'w1')},l:{prev:tl.prev/1e3,same:tl.same/1e3,cur:tl.cur/1e3,w0:s(LA,'w0'),w1:s(LA,'w1')}};
+const act=k=>cnt(A,r=>r[k]>0);
+$('a-sum').innerHTML=tbl(PH(P),[row('売上合計（万円）',k=>tt.v[k]+tt.l[k],1),row('うち動画（万円）',k=>tt.v[k]),row('うちライブ（万円）',k=>tt.l[k]),
+['ライブの割合',...['prev','same','cur'].map(k=>sh(tt.l[k],tt.v[k]+tt.l[k])),'-',...['w0','w1'].map(k=>sh(tt.l[k],tt.v[k]+tt.l[k])),'-'],
+['売上のあった人数（人）',num(act('prev')),num(act('same')),num(act('cur')),pc(act('cur'),act('same')),num(act('w0')),num(act('w1')),pc(act('w1'),act('w0'))],
+['うち動画で売上（人）',...['prev','same','cur'].map(k=>num(cnt(A,r=>r.v[k]>0))),'-',...['w0','w1'].map(k=>num(cnt(A,r=>r.v[k]>0))),'-'],
+['うちライブで売上（人）',...['prev','same','cur'].map(k=>num(cnt(A,r=>r.l[k]>0))),'-',...['w0','w1'].map(k=>num(cnt(A,r=>r.l[k]>0))),'-']]);
+const R=A.filter(r=>r.cur||r.prev).map((r,i)=>({...r,rk:i+1}));
+const flt=wide('a-list',[['順位',r=>r.rk,r=>r.rk,'',1],['クリエイター',r=>NMC(r,0),r=>r.a.toLowerCase(),'nm',1],
+['当月 合計<br>（万円）',r=>man(r.cur),r=>r.cur,'cur'],['うち動画<br>（万円）',r=>man(r.v.cur),r=>r.v.cur],['うちライブ<br>（万円）',r=>man(r.l.cur),r=>r.l.cur],
+['ライブの<br>割合',r=>sh(r.l.cur,r.cur),r=>r.cur>0?r.l.cur/r.cur:null],['前月 合計<br>（万円）',r=>man(r.prev),r=>r.prev],
+['前月<br>同期比',r=>pc(r.cur,r.same),r=>r.same>0?r.cur/r.same:null,r=>SG(r.cur,r.same)],
+['動画<br>前月同期比',r=>pc(r.v.cur,r.v.same),r=>r.v.same>0?r.v.cur/r.v.same:null,r=>SG(r.v.cur,r.v.same)],
+['ライブ<br>前月同期比',r=>pc(r.l.cur,r.l.same),r=>r.l.same>0?r.l.cur/r.l.same:null,r=>SG(r.l.cur,r.l.same)],
+['直近7日<br>（万円）',r=>man(r.w1),r=>r.w1]],R,{cls:r=>r.t.includes('up')?'t-up':r.t.includes('down')?'t-down':''});
+ctl('a-ctl','a-q',[['','すべて'],['up','伸びた',r=>r.t.includes('up')],['down','落ちた',r=>r.t.includes('down')],['drop','前月同期の半分以下',r=>r.t.includes('drop')],['both','動画とライブの両方',r=>r.v.cur>0&&r.l.cur>0],['v','動画のみ',r=>r.v.cur>0&&!r.l.cur],['l','ライブのみ',r=>r.l.cur>0&&!r.v.cur]],flt,r=>r.a);
+$('a-note').innerHTML=`<h2>数字の見方</h2><p>出典：TikTok Shop パートナーセンター（MCN）。動画経由とライブ経由の売上を足した数字です。商品カードなど、それ以外の経路は含みません。</p><p>前月同期比は前月の同じ日までとの比較で、30%以上の増加を緑、30%以上の減少を赤にしています。行の色と「伸びた」「落ちた」は、動画とライブを足した直近7日と前の7日の比較です。</p>${lv.avail!==vd.avail?`<p>動画は${MD(vd.avail)}まで、ライブは${MD(lv.avail)}までのデータです。期間の見出しは早いほうの日付に合わせています。</p>`:''}<p>クリエイターごとの内訳は「動画」「ライブ」のタブで見られます。</p>`;
+};
+
+// ---- コホートタブ（cohort.json）----
+const drawCohort=d=>{const M=d.months,n=M.length,ml=m=>+m.slice(5)+'月',yl=m=>m.slice(2,4)+'年'+ +m.slice(5)+'月',ar=s=>{const x=(s||'').split(',').map(v=>+v||0);return M.map((_,i)=>x[i]||0)};
+const A=d.creators.map(s=>{const[a,j,g,p,l]=s.split('|');const r={a,j,g:ar(g),p:ar(p),l:ar(l)};r.ji=j<M[0]?-1:M.indexOf(j);r.act=M.map((_,i)=>i>=r.ji&&r.p[i]+r.l[i]>0);return r}).filter(r=>r.j&&(r.ji>=0||r.j<M[0]));
+const mon=M.map((m,i)=>{const in_=A.filter(r=>r.ji<=i),ac=in_.filter(r=>r.act[i]);return{nw:cnt(A,r=>r.ji===i),tot:in_.length,ac:ac.length,g:in_.reduce((s,r)=>s+r.g[i],0),sell:cnt(in_,r=>r.g[i]>0)}});
+const L=mon[n-1],pr=(a,b)=>b>0?(a/b*100).toFixed(1)+'%':'-';
+$('c-ttl').textContent=`${ml(M[n-1])}のアクティブは${num(L.ac)}人（${pr(L.ac,L.tot)}）、売上は${man(L.g)}万円`;
+$('c-per').textContent=`TikTok Shop CAP所属クリエイター　獲得月ごとの推移　${yl(M[0])}〜${yl(M[n-1])}${d.avail?`（${ml(M[n-1])}は${+d.avail.slice(8)}日まで）`:''}${d.updated?`　（${MD(d.updated)}更新）`:''}`;
+$('c-sum').innerHTML=tbl(['指標',...M.map(yl)],[['獲得人数（人）',...mon.map(x=>num(x.nw))],['累計人数（人）',...mon.map(x=>num(x.tot))],
+['アクティブ人数（人）',...mon.map(x=>num(x.ac))],['アクティブ率',...mon.map(x=>pr(x.ac,x.tot))],
+['売上（万円）',...mon.map(x=>man(x.g))],['売上の前月比',...mon.map((x,i)=>i?pc(x.g,mon[i-1].g):'-')],
+['売上のあった人数（人）',...mon.map(x=>num(x.sell))],['アクティブ1人あたり売上（万円）',...mon.map(x=>x.ac?man(x.g/x.ac):'-')]]);
+// 獲得月ごとの表。行が獲得月、列が経過月または暦の月
+const CO=[...(A.some(r=>r.ji<0)?[{k:-1,t:`${yl(M[0])}より前`}]:[]),...M.map((m,i)=>({k:i,t:yl(m)}))].map(c=>({...c,m:A.filter(r=>r.ji===c.k)})).filter(c=>c.m.length);
+const MT=[['rate','アクティブ率'],['act','アクティブ人数（人）'],['g','売上（万円）'],['gp','1人あたり売上（万円）'],['gr','売上の前月比']];let mt='rate',md='el';
+const cell=(c,i)=>{const ac=cnt(c.m,r=>r.act[i]),g=c.m.reduce((s,r)=>s+r.g[i],0);return{ac,g,rate:ac/c.m.length,gp:g/c.m.length}};
+const mx=()=>{const el=md==='el',cols=el?M.map((_,i)=>i):M.map((_,i)=>i),rows=CO.filter(c=>!el||c.k>=0);
+const val=(c,j)=>{const i=el?c.k+j:j;if(i>=n||i<Math.max(c.k,0))return null;const x=cell(c,i),p=i>Math.max(c.k,0)?cell(c,i-1):null;return{...x,gr:p&&p.g>0?x.g/p.g:null,first:i===Math.max(c.k,0)}};
+const all=rows.flatMap(c=>cols.map(j=>val(c,j))).filter(Boolean),top=Math.max(1e-9,...all.map(x=>mt==='gr'?0:mt==='rate'?1:x[mt==='act'?'ac':mt]));
+const show=x=>mt==='rate'?(x.rate*100).toFixed(1)+'%':mt==='act'?num(x.ac):mt==='g'?man(x.g):mt==='gp'?man(x.gp):x.gr==null?'-':pc(x.gr,1);
+$('c-mx').innerHTML=`<thead><tr><th>獲得月</th><th>人数（人）</th>${cols.map(j=>`<th>${el?(j?j+'か月後':'獲得月'):yl(M[j])}</th>`).join('')}</tr></thead><tbody>${rows.map(c=>`<tr><td><b>${c.t}</b></td><td>${num(c.m.length)}</td>${cols.map(j=>{const x=val(c,j);if(!x)return '<td></td>';if(mt==='gr')return `<td class="${x.gr==null?'':x.gr>=1.3?'up':x.gr<=.7?'dn':''}">${show(x)}</td>`;const w=x[mt==='act'?'ac':mt]/top;return `<td style="background:color-mix(in srgb,var(--up) ${Math.round(Math.max(0,Math.min(1,w))*34)}%,transparent)">${show(x)}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+for(const b of $('c-ctl').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===mt||b.dataset.d===md);
+$('c-mxn').textContent=(el?`列は獲得月からの経過月です。${yl(M[0])}より前に獲得した人は経過月が出せないため、「暦の月」で見られます。`:'列は暦の月です。')+(d.avail?`${ml(M[n-1])}は${+d.avail.slice(8)}日までの数字です。`:'')};
+$('c-ctl').innerHTML=MT.map(([k,t])=>`<button data-m="${k}">${t}</button>`).join('')+'<span class="sep"></span><button data-d="el">列：経過月</button><button data-d="cal">列：暦の月</button>';
+$('c-ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m)mt=b.dataset.m;else md=b.dataset.d;mx()});mx();
+const R=A.map(r=>({...r,cur:r.g[n-1]})).sort((x,y)=>y.cur-x.cur).map((r,i)=>({...r,rk:i+1}));
+const flt=wide('c-list',[['順位',r=>r.rk,r=>r.rk,'',1],['クリエイター',r=>`<b>${esc(r.a)}</b>`,r=>r.a.toLowerCase(),'nm',1],
+['獲得月',r=>r.j.replace('-','/'),r=>r.j,'',1],
+...M.map((m,i)=>[`${yl(m)}<br>（万円）`,r=>i<r.ji?'':man(r.g[i]),r=>i<r.ji?null:r.g[i],i===n-1?'cur':'']),
+[`${ml(M[n-1])}の<br>投稿（本）`,r=>r.p[n-1],r=>r.p[n-1]],[`${ml(M[n-1])}の<br>配信（回）`,r=>r.l[n-1],r=>r.l[n-1]],
+['アクティブ<br>だった月数',r=>`${cnt(r.act,Boolean)} / ${n-Math.max(r.ji,0)}`,r=>cnt(r.act,Boolean)]],R,{sort:2+n});
+ctl('c-lctl','c-q',[['','すべて'],['on',`${ml(M[n-1])}アクティブ`,r=>r.act[n-1]],['off',`${ml(M[n-1])}は投稿も配信もなし`,r=>!r.act[n-1]],['new',`${ml(M[n-1])}に獲得`,r=>r.ji===n-1]],flt,r=>r.a);
+$('c-note').innerHTML=`<h2>数字の見方</h2><p>獲得月は、MCNに紐付けた月です。クリエイターを獲得月ごとにまとめて、その後の動きを追っています。</p><p>アクティブは、その月に動画の投稿かライブ配信が1回以上あった人です。アクティブ率は、アクティブ人数÷その時点までに獲得した人数です。</p><p>売上は動画経由とライブ経由の合計です。1人あたり売上は、その獲得月の全員で割った数字です。売上の前月比は30%以上の増加を緑、30%以上の減少を赤にしています。</p><p>表の色の濃さは、数字の大きさを表します。</p>`;
+};
+
+// ---- 読み込みとタブ ----
+// data.json（ライブ）・video.json（動画）・cohort.json（コホート）を読む。ある分だけタブを出す。暗号化されていれば同じパスワードで復号する
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const dec=async(P,pw)=>{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
 const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(P.s),iterations:P.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
 const u=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.i)},key,b64(P.d));return P.z?new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).json():JSON.parse(new TextDecoder().decode(u))};
 const store={get:()=>{try{return localStorage.getItem('lt_pw')}catch{return null}},set:v=>{try{v==null?localStorage.removeItem('lt_pw'):localStorage.setItem('lt_pw',v)}catch{}}};
-const gate=async P=>{const open=async(pw,silent)=>{let d;try{d=await dec(P,pw)}catch{if(silent)store.set(null);else $('gerr').textContent='パスワードが違います';return false}
-store.set(pw);$('gate').hidden=true;$('main').hidden=false;draw(d);return true};
+const TABS=[['all','全体'],['video','動画'],['live','ライブ'],['cohort','コホート']];
+const start=D=>{const ok={all:D.live&&D.video,video:D.video,live:D.live,cohort:D.cohort},run={all:()=>drawAll(D.live,D.video),video:()=>drawVideo(D.video),live:()=>draw(D.live),cohort:()=>drawCohort(D.cohort)},done={},av=TABS.filter(([k])=>ok[k]);
+if(!av.length){$('err').textContent='データを読み込めませんでした。ページを開き直してください';return}
+$('err').hidden=true;$('tabs').innerHTML=av.map(([k,t])=>`<button role="tab" data-k="${k}" id="tb-${k}" aria-controls="t-${k}">${t}</button>`).join('');$('tabs').hidden=av.length<2;
+const show=(k,push)=>{if(!ok[k])k=av[0][0];for(const[t]of TABS)$('t-'+t).hidden=t!==k;for(const b of $('tabs').children){b.setAttribute('aria-selected',b.dataset.k===k);b.tabIndex=b.dataset.k===k?0:-1}
+if(!done[k]){done[k]=1;try{run[k]()}catch(e){console.error(e);$('t-'+k).insertAdjacentHTML('afterbegin','<p class="sub">この画面のデータを表示できませんでした。データの形式を確認してください</p>')}}
+if(push&&av.length>1)history.replaceState(null,'','#'+k)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.k,1);scrollTo(0,0)}});
+$('tabs').addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;const l=[...$('tabs').children],i=l.findIndex(b=>b.getAttribute('aria-selected')==='true'),b=l[(i+d+l.length)%l.length];show(b.dataset.k,1);b.focus()});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1))};
+const isE=j=>!!(j&&j.d&&j.s&&j.i&&j.n),get=f=>fetch(f).then(r=>r.ok?r.json():null).catch(()=>null);
+Promise.all(['data.json','video.json','cohort.json'].map(get)).then(async([live,video,cohort])=>{const raw={live,video,cohort};
+if(!Object.values(raw).some(isE))return start(raw);
+const open=async(pw,silent)=>{const D={};try{for(const k in raw)D[k]=isE(raw[k])?await dec(raw[k],pw):raw[k]}catch{if(silent)store.set(null);else $('gerr').textContent='パスワードが違います';return false}
+store.set(pw);$('gate').hidden=true;$('main').hidden=false;start(D);return true};
 const saved=store.get();if(saved&&await open(saved,true))return;
 $('main').hidden=true;$('gate').hidden=false;$('gpw').focus();
-$('gf').addEventListener('submit',e=>{e.preventDefault();$('gerr').textContent='';open($('gpw').value.trim(),false)})};
-fetch('data.json').then(r=>r.json()).then(j=>j&&j.d&&j.s&&j.i&&j.n?gate(j):draw(j)).catch(()=>{$('ttl').textContent='データを読み込めませんでした。ページを開き直してください'});
+$('gf').addEventListener('submit',e=>{e.preventDefault();$('gerr').textContent='';open($('gpw').value.trim(),false)})});
 }</script></body></html>
