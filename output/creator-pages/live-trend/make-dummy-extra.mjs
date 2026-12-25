@@ -1,5 +1,5 @@
 // 画面確認用のダミー video.json と cohort.json を作る（実際の売上やクリエイター名は入れない）。
-// 使い方: node make-dummy-extra.mjs   → 同じフォルダに video.json・cohort.json・products.json・contract.json を書く（どれも .gitignore 済み）
+// 使い方: node make-dummy-extra.mjs   → 同じフォルダに video.json・cohort.json・products.json・contract.json・starter.json を書く（どれも .gitignore 済み）
 // ライブ用の data.json は make-dummy-data.mjs で作る。ハンドルと期間は同じにしてある。
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -122,4 +122,18 @@ cohort.forEach((s, i) => {
 });
 writeFileSync(join(here, 'contract.json'), `${JSON.stringify({ updated: '2026-12-22', creators: contract })}\n`);
 console.log('ok products', P.products.length, 'sellers', P.sellers.length, 'videos', P.videos.length, '| contract', contract.length);
+
+// ---- starter.json ----（初級タブ。所属から60日以内のクリエイター。実績は所属日からの累計）
+// creators: ハンドル|所属日（YYYY-MM-DD）|主軸（ライブ・動画。空なら画面が実績から決める）|累計配信回数（回）|累計配信時間（時間）|1配信の最高GMV（千円）|
+//           ライブの直近30日GMV（千円）|累計投稿本数（本）|1万円超え動画の累計（本）|3万円超え動画の累計（本）|10万円超え動画の累計（本）|動画の直近30日GMV（千円）
+const starter = [];
+for (let i = 1; i <= 42; i++) {
+  const d = i <= 4 ? int(0, 3) : int(4, 60), jd = new Date(Date.parse(avail) - d * 864e5).toISOString().slice(0, 10);
+  const kind = i % 7, live = i % 2 === 0, r = kind === 0 ? 0 : kind === 1 ? 0.35 : kind === 2 ? 0.8 : int(90, 180) / 100; // 0: 動けていない、1: 回数不足、2: 少し遅れ、ほか: 順調
+  const n = live ? Math.round(d * 0.5 * r) : 0, h = Math.round(n * (kind === 3 ? 1.2 : int(20, 30) / 10)), lg = n ? Math.round(n * (kind === 4 ? 8 : int(15, 45))) : 0;
+  const pn = live ? 0 : Math.round(d * r), v1 = Math.round(pn * (kind === 5 ? 0.02 : 0.14)), vg = pn ? Math.round(pn * (kind === 5 ? 1.5 : int(6, 16))) : 0;
+  starter.push([`dummy_starter_${p2(i)}`, jd, i % 5 === 0 ? '' : live ? 'ライブ' : '動画', n, h, n ? Math.round(lg / n * int(15, 40) / 10) : 0, lg, pn, v1, Math.round(v1 / 3), Math.round(v1 / 8), vg].join('|'));
+}
+writeFileSync(join(here, 'starter.json'), `${JSON.stringify({ avail, updated: '2026-12-22', creators: starter })}\n`);
+console.log('ok starter', starter.length);
 console.log('ok video creators', creators.length, 'videos', videos.length, 'products', prodMap.size, '| cohort creators', cohort.length);

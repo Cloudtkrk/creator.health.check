@@ -14,7 +14,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 10px;
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #gate{max-width:380px;margin:18vh auto;padding:24px;text-align:center}#gate h1{font-size:20px}#gate form{display:flex;gap:8px;margin-top:16px}#gate input,#gate button{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 14px;background:var(--bg);color:var(--ink)}#gate input{flex:1}#gate button{background:var(--ink);color:var(--bg);border-color:var(--ink);cursor:pointer}#gerr{color:var(--dn);min-height:1.6em;font-size:14px;margin-top:8px}
 .tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink);margin:6px 0 20px;overflow-x:auto}.tabs button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--soft);color:var(--sub);cursor:pointer;white-space:nowrap}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.dl.mo span{visibility:visible!important}#a-sum th:nth-child(2),#a-sum td:nth-child(2){background:var(--upbg);font-weight:700;color:var(--ink)}.pies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;margin-top:8px}.pie h3{font-size:16px;margin:0 0 8px}.pw{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.pc{width:170px;height:170px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,transparent 41%,#000 42%);mask:radial-gradient(circle,transparent 41%,#000 42%)}.pw table{width:auto;flex:1 1 240px}.sw{display:inline-block;width:12px;height:12px;margin-right:8px;border:1px solid var(--line);vertical-align:-1px}.alert{display:block;border:1px solid var(--dn);border-left-width:6px;border-radius:8px;background:var(--dnbg);color:var(--ink);padding:10px 14px;margin:12px 0 0;text-decoration:none;font-size:15px}.alert b{color:var(--dn)}.bdg{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:11px;background:var(--dn);color:#fff;font-size:12px;line-height:22px;text-align:center}.dt a{color:inherit}.lg{display:inline-flex;align-items:center;gap:5px;margin-left:10px}.lg i{width:12px;height:12px;display:inline-block}.ctl .sep{flex:0 0 12px}.big tbody.nd>tr:first-child{cursor:default}.mx td,.mx th{text-align:right}.mx td:first-child,.mx th:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+.dl.mo span{visibility:visible!important}.wr td.l{white-space:normal;min-width:180px}#a-sum th:nth-child(2),#a-sum td:nth-child(2){background:var(--upbg);font-weight:700;color:var(--ink)}.pies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;margin-top:8px}.pie h3{font-size:16px;margin:0 0 8px}.pw{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.pc{width:170px;height:170px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,transparent 41%,#000 42%);mask:radial-gradient(circle,transparent 41%,#000 42%)}.pw table{width:auto;flex:1 1 240px}.sw{display:inline-block;width:12px;height:12px;margin-right:8px;border:1px solid var(--line);vertical-align:-1px}.alert{display:block;border:1px solid var(--dn);border-left-width:6px;border-radius:8px;background:var(--dnbg);color:var(--ink);padding:10px 14px;margin:12px 0 0;text-decoration:none;font-size:15px}.alert b{color:var(--dn)}.bdg{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:11px;background:var(--dn);color:#fff;font-size:12px;line-height:22px;text-align:center}.dt a{color:inherit}.lg{display:inline-flex;align-items:center;gap:5px;margin-left:10px}.lg i{width:12px;height:12px;display:inline-block}.ctl .sep{flex:0 0 12px}.big tbody.nd>tr:first-child{cursor:default}.mx td,.mx th{text-align:right}.mx td:first-child,.mx th:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
 </style></head><body>
 <div id="gate" hidden><h1>CAP 売上トレンド</h1><p class="sub">パスワードを入力してください（一度入力すれば、この端末では次回から入力不要です）</p><form id="gf"><input id="gpw" type="password" autocomplete="off" aria-label="パスワード"><button>開く</button></form><p id="gerr" role="alert"></p></div>
 <main id="main">
@@ -73,6 +73,16 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 10px;
 <section><h2>未契約のクリエイター</h2><p class="sub">当月の売上が多い順。見出しを押すと、その指標で並べ替えます</p>
 <div class="ctl" id="k-ctl"><input id="k-q" type="search" placeholder="ハンドルで検索" aria-label="ハンドルで検索"></div><div class="scroll bw"><table class="big" id="k-list"></table></div></section>
 <section class="sub" id="k-note"></section>
+</div>
+<div id="t-starter" role="tabpanel" aria-labelledby="tb-starter" hidden>
+<header><h1 id="s-ttl"></h1><p class="sub" id="s-per"></p></header>
+<div id="s-alert"></div>
+<section><h2>根本原因と打ち手</h2><p class="sub">未達とペース遅れの人を、原因ごとに分けています。下の一覧のボタンで、原因ごとに絞り込めます</p><div class="scroll"><table class="wr" id="s-cause"></table></div></section>
+<section><h2>所属からの日数別の状況</h2><div class="scroll"><table id="s-sum"></table></div></section>
+<section><h2>初級クリエイターの一覧</h2><p class="sub">所属からの日数が長い順。見出しを押すと、その指標で並べ替えます。行を押すと、打ち手と、ラインごとの実績が開きます</p>
+<div class="ctl" id="s-ctl"><input id="s-q" type="search" placeholder="ハンドルで検索" aria-label="ハンドルで検索"></div><div class="scroll bw"><table class="big" id="s-list"></table></div></section>
+<section><h2>必達ライン（所属からの日数別）</h2><p class="cap">ライブ</p><div class="scroll"><table id="s-kl"></table></div><p class="cap" style="margin-top:16px">動画</p><div class="scroll"><table id="s-kv"></table></div></section>
+<section class="sub" id="s-note"></section>
 </div>
 <div id="t-cohort" role="tabpanel" aria-labelledby="tb-cohort" hidden>
 <header><h1 id="c-ttl"></h1><p class="sub" id="c-per"></p></header>
@@ -260,6 +270,7 @@ const tv=vd.tot,tl=lv.tot,t={cur:tv.cur+tl.cur,same:tv.same+tl.same,prev:tv.prev
 $('a-ttl').textContent=`全体の売上は${man(t.cur/1e3)}万円、前月同期比${pc(t.cur,t.same)}`;
 $('a-per').textContent=`TikTok Shop CAP所属クリエイター　動画＋ライブ　${MD(P.ms)}〜${MD(P.av)}　（${MD(lv.updated>vd.updated?lv.updated:vd.updated)}更新）`;
 if(ct&&ct.act.no)$('a-alert').innerHTML=`<a class="alert" href="#contract"><b>未契約 ${num(ct.act.no)}人</b>${ct.canD?'（休眠を除く）':''}${ct.hot?`。うち当月に売上がある人 <b>${num(ct.hot)}人</b>`:''}　→ 契約のタブで確認</a>`;
+const sx=ST(D);if(sx&&sx.miss)$('a-alert').insertAdjacentHTML('beforeend',`<a class="alert" href="#starter"><b>初級クリエイターの未達 ${num(sx.miss)}人</b>（所属から60日以内の${num(sx.A.length)}人のうち）${sx.pace?`。ペース遅れ <b>${num(sx.pace)}人</b>`:''}　→ 初級のタブで確認</a>`);
 // 月ごとの売上。data.json と video.json の months（"YYYY-MM 千円,…"）があれば使い、無ければ前月と当月だけ
 const mv=PM(vd.months),mlv=PM(lv.months);for(const[m,src,T]of[[mv,vd,tv],[mlv,lv,tl]]){const p=PER(src.avail);if(!m.has(p.ps.slice(0,7)))m.set(p.ps.slice(0,7),T.prev/1e3);if(!m.has(p.ms.slice(0,7)))m.set(p.ms.slice(0,7),T.cur/1e3)}
 const MS=[...new Set([...mv.keys(),...mlv.keys()])].sort(),mo=MS.map(m=>{const v=mv.has(m)?mv.get(m):null,l=mlv.has(m)?mlv.get(m):null,i=co?co.M.indexOf(m):-1;
@@ -411,26 +422,82 @@ if(c.canD)flt(r=>!r.dorm);
 $('k-note').innerHTML=`<h2>数字の見方</h2><p>対象は在籍中のクリエイターです。契約台帳のステータスが「締結済」の人を契約済みとして数え、契約率＝締結済の人数÷対象人数としています。台帳に載っていない人は「台帳になし」として未契約に数えます。</p>${c.canD?'<p>休眠は、獲得から3か月以上たっていて、直近3か月に動画の投稿もライブ配信も無い人です。</p>':'<p>休眠の判定には、3か月以上のコホートのデータ（cohort.json）が必要です。今は全員を対象にした契約率だけを出しています。</p>'}<p>赤い行と「要対応」は、休眠ではなく、当月に売上があるのに未契約の人です。</p>`;
 };
 
+// ---- 初級タブ（starter.json）。所属から60日以内のクリエイターを、日数別の必達ラインと比べる ----
+// 必達ライン。並びは 3日以内・14日以内・30日以内・60日以内。金額は万円（データは千円）。変えるときはここだけ直す
+const SCP=[3,14,30,60],SGOAL=50,SK={
+live:[['n','累計配信回数（回）',[1,5,15,30]],['h','累計配信時間（時間）',[null,10,30,70]],['mx','1配信の最高GMV（万円）',[null,null,10,10],1],['g','直近30日GMV（万円）',[null,null,30,50],1]],
+video:[['p','累計投稿本数（本）',[null,15,30,60]],['v1','1万円超え動画の累計（本）',[null,1,3,8]],['v3','3万円超え動画の累計（本）',[null,null,1,3]],['v10','10万円超え動画の累計（本）',[null,null,null,1]],['g','直近30日GMV（万円）',[null,null,10,30],1]]};
+// 根本原因と打ち手。[原因, 打ち手]。文言を変えるときはここだけ直す
+const SACT={none:['配信も投稿もできていない','ミーティングをセットし、ライブと動画のどちらで始めるか、扱う商品、最初の実施日を決める'],
+l0:['配信ができていない','ミーティングをセットし、配信する商品と、配信する時間を決める'],
+ln:['配信回数が足りない','ミーティングをセットし、週あたりの配信回数と、配信する曜日・時間を決める'],
+lh:['配信時間が短い','1回あたりの配信時間を決める。扱う商品を増やし、長く配信できる構成にする'],
+lg:['配信はできているが売上が足りない','配信を一緒に振り返り、商品と見せ方を見直す'],
+v0:['投稿ができていない','ミーティングをセットし、投稿する商品と、週あたりの投稿本数を決める'],
+vn:['投稿本数が足りない','ミーティングをセットし、週あたりの投稿本数と、投稿する曜日を決める'],
+vh:['売れる動画が出ていない','売れている動画の例を渡し、商品と構成を見直す'],
+vg:['動画は売れているが売上が足りない','売れた動画と同じ商品・同じ型で本数を増やす']};
+const SST={miss:'未達',pace:'ペース遅れ',ok:'順調',goal:'到達'},SSV={miss:3,pace:2,ok:1,goal:0};
+let STC;const ST=D=>{if(STC)return STC;if(!D.starter)return null;const d=D.starter,av=d.avail;
+const A=(d.creators||[]).map(s=>{const x=s.split('|'),f=i=>+x[i]||0,r={a:x[0],j:(x[1]||'').trim(),L:{n:f(3),h:f(4),mx:f(5),g:f(6)},V:{p:f(7),v1:f(8),v3:f(9),v10:f(10),g:f(11)}};
+r.d=Math.round((Date.parse(av)-Date.parse(r.j))/864e5);const tp=(x[2]||'').trim();
+r.tr=tp==='ライブ'?'live':tp==='動画'?'video':r.L.g!==r.V.g?(r.L.g>r.V.g?'live':'video'):r.L.n||r.V.p?(r.L.n*2>=r.V.p?'live':'video'):'';return r}).filter(r=>r.j&&r.d>=0&&r.d<=60);
+for(const r of A){const ci=SCP.filter(c=>c<=r.d).length-1,ni=Math.min(ci+1,3);r.ci=ci;r.ni=ni;r.left=ci<3?SCP[ni]-r.d:0;
+// 指標ごとに、過ぎたラインと比べる。m は金額（万円のラインを千円の実績と比べる）
+r.E={};for(const tr of['live','video'])r.E[tr]=SK[tr].map(([k,n,T,m])=>{const v=r[tr==='live'?'L':'V'][k],t=ci>=0?T[ci]:null;return{k,n,m,v,T,t,tn:T[ni],miss:t!=null&&v<t*(m?10:1)}});
+const tr=r.tr||'live',E=r.E[tr],ms=k=>E.find(e=>e.k===k).miss,c0=E[0],miss=E.some(e=>e.miss);
+// 次のラインに向けたペース。配信回数・投稿本数が、過ぎたラインと次のラインを日数で按分した数より少ないと遅れ
+const lo=ci>=0?c0.T[ci]||0:0,ld=ci>=0?SCP[ci]:0,exp=ci<3&&c0.tn!=null?Math.floor(lo+(c0.tn-lo)*(r.d-ld)/(SCP[ni]-ld)):null,pace=exp!=null&&c0.v<exp;r.exp=exp;
+r.st=r.L.g+r.V.g>=SGOAL*10?'goal':miss||(!r.tr&&ci>=0)?'miss':pace?'pace':'ok';
+r.c=r.st==='goal'||r.st==='ok'?'':!r.tr?'none':tr==='live'?(!r.L.n?'l0':ms('n')||r.st==='pace'?'ln':ms('h')?'lh':'lg'):(!r.V.p?'v0':ms('p')||r.st==='pace'?'vn':ms('v1')||ms('v3')||ms('v10')?'vh':'vg');
+r.t=[r.st,r.c,r.tr].filter(Boolean)}
+A.sort((x,y)=>y.d-x.d||x.a.localeCompare(y.a));
+return STC={A,av,updated:d.updated||'',miss:cnt(A,r=>r.st==='miss'),pace:cnt(A,r=>r.st==='pace')}};
+const drawStarter=D=>{const s=ST(D),A=s.A,LB=SCP.map(c=>c+'日以内');
+$('s-ttl').textContent=`初級クリエイターは${num(A.length)}人、必達ラインに未達は${num(s.miss)}人`;
+$('s-per').textContent=`TikTok Shop CAP所属クリエイター　所属から60日以内　${MD(s.av)}時点${s.updated?`　（${MD(s.updated)}更新）`:''}`;
+$('s-alert').innerHTML=s.miss+s.pace?`<p class="alert"><b>未達 ${num(s.miss)}人${s.pace?`、ペース遅れ ${num(s.pace)}人`:''}。</b>下の「根本原因と打ち手」で、原因ごとに次の動きを確認してください</p>`:'';
+const BK=[['3日以内',r=>r.d<=3],['4〜14日',r=>r.d>3&&r.d<=14],['15〜30日',r=>r.d>14&&r.d<=30],['31〜60日',r=>r.d>30],['合計',r=>1]],bc=f=>BK.map(b=>cnt(A,r=>b[1](r)&&f(r)));
+$('s-sum').innerHTML=tbl(['指標（所属からの日数）',...BK.map(b=>b[0])],[['対象人数（人）',...bc(r=>1).map(num)],['到達（人）',...bc(r=>r.st==='goal').map(num)],['順調（人）',...bc(r=>r.st==='ok').map(num)],['ペース遅れ（人）',...bc(r=>r.st==='pace').map(num)],['未達（人）',...bc(r=>r.st==='miss').map(x=>`<b>${num(x)}</b>`)],
+['未達の割合',...BK.map(b=>{const n=cnt(A,b[1]);return n?(cnt(A,r=>b[1](r)&&r.st==='miss')/n*100).toFixed(1)+'%':'-'})]]);
+const CK=Object.keys(SACT).filter(k=>A.some(r=>r.c===k)).sort((x,y)=>cnt(A,r=>r.c===y)-cnt(A,r=>r.c===x));
+$('s-cause').innerHTML=CK.length?tbl(['根本原因','未達（人）','ペース遅れ（人）','打ち手'],CK.map(k=>[`<b>${SACT[k][0]}</b>`,num(cnt(A,r=>r.c===k&&r.st==='miss')),num(cnt(A,r=>r.c===k&&r.st==='pace')),SACT[k][1]]),[0,3]):'<tbody><tr><td class="l">未達とペース遅れの人はいません</td></tr></tbody>';
+for(const[id,tr]of[['s-kl','live'],['s-kv','video']])$(id).innerHTML=tbl(['指標',...LB],SK[tr].map(([k,n,T])=>[n,...T.map(x=>x??'')]));
+const fv=e=>e.m?man(e.v):num(e.v),mn=(r,tr)=>!r.tr||r.tr===tr,cell=(tr,k)=>r=>{const e=r.E[tr].find(x=>x.k===k),t=e.t??e.tn;return t==null||!mn(r,tr)?fv(e):`${fv(e)} / ${t}`},cc=(tr,k)=>r=>mn(r,tr)&&r.E[tr].find(x=>x.k===k).miss?'dn':'',cv=(tr,k)=>r=>r.E[tr].find(x=>x.k===k).v;
+const col=(h,tr,k)=>[h,cell(tr,k),cv(tr,k),cc(tr,k)];
+const det=r=>`<p class="cap">${r.c?`根本原因：${SACT[r.c][0]}`:SST[r.st]}</p>${r.c?`<p class="ln"><b>打ち手：</b>${SACT[r.c][1]}</p>`:''}`+[['live','ライブ'],['video','動画']].map(([tr,t])=>`<p class="cap">${t}${r.tr===tr?'（主軸）':''}の必達ラインと実績</p><div class="scroll"><table>${tbl(['指標','実績',...LB],r.E[tr].map(e=>[e.n,`<b>${fv(e)}</b>`,...e.T.map((x,i)=>x==null?'':i<=r.ci?`<span class="${e.v<x*(e.m?10:1)?'dn':'up'}">${x}</span>`:x)]))}</table></div>`).join('')+'<p class="ln">ラインの数字は、過ぎたラインのうち、届いていないものが赤、届いたものが緑です</p>';
+const flt=wide('s-list',[['状態',r=>`<span class="${r.st==='miss'?'dn':r.st==='goal'?'up':''}">${SST[r.st]}</span>`,r=>SSV[r.st],'',0],
+['クリエイター',r=>`<button aria-expanded="false">${esc(r.a)}</button><small>${r.tr?`<i>${r.tr==='live'?'ライブ':'動画'}</i>`:''}</small>`,r=>r.a.toLowerCase(),'nm',1],
+['所属から<br>（日）',r=>r.d,r=>r.d],['根本原因',r=>r.c?SACT[r.c][0]:'-',r=>r.c?SACT[r.c][0]:null,'',1],
+['比べている<br>ライン',r=>r.ci<0?`${LB[0]}（まだ）`:LB[r.ci],r=>r.ci],['次のライン<br>まで（日）',r=>r.ci<3?r.left:'-',r=>r.ci<3?r.left:null,'',1],
+col('配信回数<br>（回 / ライン）','live','n'),col('配信時間<br>（時間 / ライン）','live','h'),col('1配信の最高<br>（万円 / ライン）','live','mx'),col('ライブ 直近30日<br>（万円 / ライン）','live','g'),
+col('投稿本数<br>（本 / ライン）','video','p'),col('1万円超え動画<br>（本 / ライン）','video','v1'),col('3万円超え動画<br>（本 / ライン）','video','v3'),col('動画 直近30日<br>（万円 / ライン）','video','g'),
+['所属日',r=>r.j.slice(5).replace('-','/'),r=>r.j,'',1]],A,{det,cls:r=>r.st==='miss'?'t-down':r.st==='goal'?'t-up':''});
+ctl('s-ctl','s-q',[['act','未達とペース遅れ',r=>r.st==='miss'||r.st==='pace'],['miss','未達のみ',r=>r.st==='miss'],['','すべて'],...CK.map(k=>[k,SACT[k][0],r=>r.c===k]),['ok','順調・到達',r=>r.st==='ok'||r.st==='goal']],flt,r=>r.a);
+flt(r=>r.st==='miss'||r.st==='pace');
+$('s-note').innerHTML=`<h2>数字の見方</h2><p>対象は、所属（MCNに入った日）から60日以内のクリエイターです。所属日から数えた累計の実績を、日数別の必達ラインと比べています。到達は、直近30日GMV（ライブ＋動画）が${SGOAL}万円以上です。</p><p>未達は、すでに過ぎたライン（たとえば所属から20日の人なら14日以内のライン）に、いまの実績が届いていない状態です。ペース遅れは、過ぎたラインは届いているものの、配信回数（動画は投稿本数）が次のラインに向けた日割りの数より少ない状態です。</p><p>ライブと動画のどちらのラインで見るか（主軸）は、データに指定があればそれを使い、無ければ直近30日GMVが大きいほう、どちらも0なら実施回数が多いほうにしています。</p><p>根本原因は、主軸のラインを上から順に見て、最初に届いていない指標で決めています。ライブは、配信0回 → 配信回数 → 配信時間 → 売上の順。動画は、投稿0本 → 投稿本数 → 売れた動画の本数 → 売上の順です。表の「実績 / ライン」は、主軸の指標だけに出します。ラインは比べているラインの数字で、届いていないものを赤にしています。主軸でないほうは実績だけです。</p>`;
+};
+
 // ---- 読み込みとタブ ----
-// data.json（ライブ）・video.json（動画）・cohort.json（コホート）・products.json（商品）・contract.json（契約）を読む。ある分だけタブを出す。暗号化されていれば同じパスワードで復号する
+// data.json（ライブ）・video.json（動画）・cohort.json（コホート）・products.json（商品）・starter.json（初級）・contract.json（契約）を読む。ある分だけタブを出す。暗号化されていれば同じパスワードで復号する
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const dec=async(P,pw)=>{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
 const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(P.s),iterations:P.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
 const u=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.i)},key,b64(P.d));return P.z?new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).json():JSON.parse(new TextDecoder().decode(u))};
 const store={get:()=>{try{return localStorage.getItem('lt_pw')}catch{return null}},set:v=>{try{v==null?localStorage.removeItem('lt_pw'):localStorage.setItem('lt_pw',v)}catch{}}};
-const TABS=[['all','全体'],['video','動画'],['live','ライブ'],['product','商品'],['cohort','コホート'],['contract','契約']];
+const TABS=[['all','全体'],['video','動画'],['live','ライブ'],['product','商品'],['cohort','コホート'],['starter','初級'],['contract','契約']];
 const start=D=>{const hasP=!!(D.products||(D.video&&(D.video.products||[]).length)||(D.live&&(D.live.products||[]).length));
-const ok={all:D.live&&D.video,video:D.video,live:D.live,product:hasP,cohort:D.cohort,contract:SHOW_CONTRACT&&D.contract},run={all:()=>drawAll(D),video:()=>drawVideo(D.video),live:()=>draw(D.live),product:()=>drawProduct(D),cohort:()=>drawCohort(D.cohort),contract:()=>drawContract(D)},done={},av=TABS.filter(([k])=>ok[k]);
+const ok={all:D.live&&D.video,video:D.video,live:D.live,product:hasP,cohort:D.cohort,starter:D.starter,contract:SHOW_CONTRACT&&D.contract},run={all:()=>drawAll(D),video:()=>drawVideo(D.video),live:()=>draw(D.live),product:()=>drawProduct(D),cohort:()=>drawCohort(D.cohort),starter:()=>drawStarter(D),contract:()=>drawContract(D)},done={},av=TABS.filter(([k])=>ok[k]);
 if(!av.length){$('err').textContent='データを読み込めませんでした。ページを開き直してください';return}
-let ct=null;try{ct=CT(D)}catch(e){console.error(e)}const bad=ct?(ct.canD?ct.act.no:ct.all.no):0;
-$('err').hidden=true;$('tabs').innerHTML=av.map(([k,t])=>`<button role="tab" data-k="${k}" id="tb-${k}" aria-controls="t-${k}">${t}${k==='contract'&&bad?`<span class="bdg" title="未契約の人数">${bad}</span>`:''}</button>`).join('');$('tabs').hidden=av.length<2;
+let ct=null,sx=null;try{ct=CT(D);sx=ST(D)}catch(e){console.error(e)}const bad=ct?(ct.canD?ct.act.no:ct.all.no):0,BD={contract:[bad,'未契約の人数'],starter:[sx?sx.miss:0,'必達ラインに未達の人数']};
+$('err').hidden=true;$('tabs').innerHTML=av.map(([k,t])=>`<button role="tab" data-k="${k}" id="tb-${k}" aria-controls="t-${k}">${t}${BD[k]&&BD[k][0]?`<span class="bdg" title="${BD[k][1]}">${BD[k][0]}</span>`:''}</button>`).join('');$('tabs').hidden=av.length<2;
 const show=(k,push)=>{if(!ok[k])k=av[0][0];for(const[t]of TABS)$('t-'+t).hidden=t!==k;for(const b of $('tabs').children){b.setAttribute('aria-selected',b.dataset.k===k);b.tabIndex=b.dataset.k===k?0:-1}
 if(!done[k]){done[k]=1;try{run[k]()}catch(e){console.error(e);$('t-'+k).insertAdjacentHTML('afterbegin','<p class="sub">この画面のデータを表示できませんでした。データの形式を確認してください</p>')}}
 if(push&&av.length>1)history.replaceState(null,'','#'+k)};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.k,1);scrollTo(0,0)}});
 $('tabs').addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;const l=[...$('tabs').children],i=l.findIndex(b=>b.getAttribute('aria-selected')==='true'),b=l[(i+d+l.length)%l.length];show(b.dataset.k,1);b.focus()});
 addEventListener('hashchange',()=>{show(location.hash.slice(1));scrollTo(0,0)});show(location.hash.slice(1))};
-const isE=j=>!!(j&&j.d&&j.s&&j.i&&j.n),get=f=>fetch(f).then(r=>r.ok?r.json():null).catch(()=>null),FILES={live:'data.json',video:'video.json',cohort:'cohort.json',products:'products.json',contract:'contract.json'};
+const isE=j=>!!(j&&j.d&&j.s&&j.i&&j.n),get=f=>fetch(f).then(r=>r.ok?r.json():null).catch(()=>null),FILES={live:'data.json',video:'video.json',cohort:'cohort.json',products:'products.json',starter:'starter.json',contract:'contract.json'};
 if(!SHOW_CONTRACT)delete FILES.contract;
 Promise.all(Object.values(FILES).map(get)).then(async l=>{const raw=Object.fromEntries(Object.keys(FILES).map((k,i)=>[k,l[i]]));
 if(!Object.values(raw).some(isE))return start(raw);
